@@ -1,0 +1,22 @@
+Product ID	Type	Reference Name	Locale	Display Name	Description	Review screenshot filename	Price and territories
+app.oneaquarium.fish.angelfish	Non-Consumable	Fish - Angelfish	zh-Hans	神仙鱼	解锁神仙鱼，可将它添入鱼缸。	iap-fish-angelfish.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.angelfish	Non-Consumable	Fish - Angelfish	en-US	Angelfish	Unlock Angelfish to add it to your aquarium.	iap-fish-angelfish.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.angelfish	Non-Consumable	Fish - Angelfish	ja	エンゼルフィッシュ	エンゼルフィッシュを水槽に追加できます。	iap-fish-angelfish.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.neon	Non-Consumable	Fish - Neon Tetra	zh-Hans	霓虹灯鱼	解锁霓虹灯鱼，可将它添入鱼缸。	iap-fish-neon.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.neon	Non-Consumable	Fish - Neon Tetra	en-US	Neon Tetra	Unlock Neon Tetra to add it to your aquarium.	iap-fish-neon.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.neon	Non-Consumable	Fish - Neon Tetra	ja	ネオンテトラ	ネオンテトラを水槽に追加できます。	iap-fish-neon.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.kois	Non-Consumable	Fish - Koi	zh-Hans	锦鲤	解锁锦鲤，可将它添入鱼缸。	iap-fish-koi.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.kois	Non-Consumable	Fish - Koi	en-US	Koi	Unlock Koi to add it to your aquarium.	iap-fish-koi.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.kois	Non-Consumable	Fish - Koi	ja	錦鯉	錦鯉を水槽に追加できます。	iap-fish-koi.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.glasscatfish	Non-Consumable	Fish - Glass Catfish	zh-Hans	玻璃鲶	解锁玻璃鲶，可将它添入鱼缸。	iap-fish-glasscatfish.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.glasscatfish	Non-Consumable	Fish - Glass Catfish	en-US	Glass Catfish	Unlock Glass Catfish to add it to your aquarium.	iap-fish-glasscatfish.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.glasscatfish	Non-Consumable	Fish - Glass Catfish	ja	グラスキャット	グラスキャットを水槽に追加できます。	iap-fish-glasscatfish.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.discus	Non-Consumable	Fish - Blue Discus	zh-Hans	蓝纹七彩	解锁蓝纹七彩，可将它添入鱼缸。	iap-fish-discus.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.discus	Non-Consumable	Fish - Blue Discus	en-US	Blue Discus	Unlock Blue Discus to add it to your aquarium.	iap-fish-discus.jpg	Owner to set in App Store Connect
+app.oneaquarium.fish.discus	Non-Consumable	Fish - Blue Discus	ja	ブルーディスカス	ブルーディスカスを水槽に追加できます。	iap-fish-discus.jpg	Owner to set in App Store Connect
+app.oneaquarium.scenery.zen	Non-Consumable	Scenery - Lotus Stone Garden	zh-Hans	荷影石庭	解锁荷影石庭，随时切换到这一水景。	iap-scenery-zen.jpg	Owner to set in App Store Connect
+app.oneaquarium.scenery.zen	Non-Consumable	Scenery - Lotus Stone Garden	en-US	Lotus Stone Garden	Unlock the Lotus Stone Garden aquarium scene.	iap-scenery-zen.jpg	Owner to set in App Store Connect
+app.oneaquarium.scenery.zen	Non-Consumable	Scenery - Lotus Stone Garden	ja	蓮影の石庭	水景「蓮影の石庭」を利用できます。	iap-scenery-zen.jpg	Owner to set in App Store Connect
+app.oneaquarium.scenery.reef	Non-Consumable	Scenery - Stone Lantern	zh-Hans	砂影石灯	解锁砂影石灯，随时切换到这一水景。	iap-scenery-reef.jpg	Owner to set in App Store Connect
+app.oneaquarium.scenery.reef	Non-Consumable	Scenery - Stone Lantern	en-US	Stone Lantern	Unlock the Stone Lantern aquarium scene.	iap-scenery-reef.jpg	Owner to set in App Store Connect
+app.oneaquarium.scenery.reef	Non-Consumable	Scenery - Stone Lantern	ja	砂影の石灯籠	水景「砂影の石灯籠」を利用できます。	iap-scenery-reef.jpg	Owner to set in App Store Connect

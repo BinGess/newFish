@@ -1,0 +1,32 @@
+{
+  "fish_ids": ["ryukin", "vermilion", "ink"],
+  "source_format": "PNG",
+  "source_mode": "RGBA, 8 bits per channel, straight alpha",
+  "source_color_space": "sRGB",
+  "whole_fish": {
+    "size": [2048, 1536],
+    "files": ["body_side_a.png", "body_side_b.png", "body_top.png", "body_bottom.png"],
+    "orientation": "head right; use distinct views of the same individual",
+    "minimum_clear_margin_fraction": 0.05
+  },
+  "separate_fins": {
+    "size": [1024, 1024],
+    "files": ["tail_l.png", "tail_r.png", "dorsal.png", "pectoral_l.png", "pectoral_r.png", "pelvic_l.png", "pelvic_r.png"],
+    "orientation": "attachment at left, free edge at right",
+    "minimum_clear_margin_pixels": 32,
+    "suggested_point_attachment_pixels": [80, 512],
+    "note": "Dorsal fin has an attachment edge; preserve that edge rather than forcing a point root."
+  },
+  "optional_reference_views": {
+    "size": [2048, 1536],
+    "files": ["reference_front.png", "reference_rear.png"]
+  },
+  "first_trial": ["body_side_a.png", "tail_l.png", "tail_r.png"],
+  "current_runtime": {
+    "cutout_max_size": [720, 580],
+    "skin_size": [1024, 512],
+    "skin_channels": "RGB color, A approximate microheight",
+    "separate_fin_textures_supported": false
+  },
+  "guide_images_are_production_textures": false
+}

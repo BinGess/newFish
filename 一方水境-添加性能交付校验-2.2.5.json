@@ -1,0 +1,199 @@
+{
+  "version": "2.2.5",
+  "build": 36,
+  "regressionsPassed": 90,
+  "nativeSelectionTestsPassed": 2,
+  "archiveCRC": true,
+  "sourceAndSimulatorAssetsMatch": true,
+  "normalEntrypoint": true,
+  "renderer": {
+    "offline": true,
+    "prepareDoesNotAddOrMoveFish": true,
+    "warmAndColdAddition": true,
+    "repeatedRequestsRespectCapacity": true,
+    "catalogCount": 8,
+    "scenes": 3,
+    "qualityModes": 3,
+    "phoneTabletWindows": 4,
+    "webConfirmationAndSixCap": true,
+    "feeding": true,
+    "errors": [],
+    "network": []
+  },
+  "performance": {
+    "environment": "macOS Chrome, 393x852 viewport; one run, nine additions across eight fish types",
+    "baseline": {
+      "label": "baseline",
+      "measurements": [
+        {
+          "id": "ryukin",
+          "added": true,
+          "addMs": 39.80000000447035,
+          "maxFrameMs": 33.399999999999864,
+          "maximumDraw": 5,
+          "preparationMs": 0
+        },
+        {
+          "id": "glasscatfish",
+          "added": true,
+          "addMs": 21.399999998509884,
+          "maxFrameMs": 150,
+          "maximumDraw": 146.79999999701977,
+          "preparationMs": 0
+        },
+        {
+          "id": "discus",
+          "added": true,
+          "addMs": 7.5,
+          "maxFrameMs": 166.5999999999999,
+          "maximumDraw": 181.40000000596046,
+          "preparationMs": 0
+        },
+        {
+          "id": "vermilion",
+          "added": true,
+          "addMs": 22.899999998509884,
+          "maxFrameMs": 150,
+          "maximumDraw": 151.80000000447035,
+          "preparationMs": 0
+        },
+        {
+          "id": "ink",
+          "added": true,
+          "addMs": 18.399999998509884,
+          "maxFrameMs": 133.4000000000001,
+          "maximumDraw": 137,
+          "preparationMs": 0
+        },
+        {
+          "id": "koi",
+          "added": true,
+          "addMs": 6,
+          "maxFrameMs": 116.69999999999982,
+          "maximumDraw": 118.19999999552965,
+          "preparationMs": 0
+        },
+        {
+          "id": "angelfish",
+          "added": true,
+          "addMs": 7.100000001490116,
+          "maxFrameMs": 16.800000000000182,
+          "maximumDraw": 3.899999998509884,
+          "preparationMs": 0
+        },
+        {
+          "id": "neon",
+          "added": true,
+          "addMs": 8.899999998509884,
+          "maxFrameMs": 16.700000000000728,
+          "maximumDraw": 3.399999998509884,
+          "preparationMs": 0
+        },
+        {
+          "id": "glasscatfish",
+          "added": true,
+          "addMs": 23.100000001490116,
+          "maxFrameMs": 133.29999999999927,
+          "maximumDraw": 134.79999999701977,
+          "preparationMs": 0
+        }
+      ],
+      "errors": []
+    },
+    "optimized": {
+      "label": "optimized",
+      "measurements": [
+        {
+          "id": "ryukin",
+          "added": true,
+          "addMs": 0.10000000149011612,
+          "maxFrameMs": 16.799999999999955,
+          "maximumDraw": 1.3999999985098839,
+          "preparationMs": 52.599999994039536
+        },
+        {
+          "id": "glasscatfish",
+          "added": true,
+          "addMs": 0.10000000149011612,
+          "maxFrameMs": 16.700000000000045,
+          "maximumDraw": 1.4000000059604645,
+          "preparationMs": 99.39999999850988
+        },
+        {
+          "id": "discus",
+          "added": true,
+          "addMs": 0,
+          "maxFrameMs": 16.799999999999955,
+          "maximumDraw": 1.5,
+          "preparationMs": 152.80000000447035
+        },
+        {
+          "id": "vermilion",
+          "added": true,
+          "addMs": 0,
+          "maxFrameMs": 16.800000000000182,
+          "maximumDraw": 1.1000000014901161,
+          "preparationMs": 102.70000000298023
+        },
+        {
+          "id": "ink",
+          "added": true,
+          "addMs": 0.10000000149011612,
+          "maxFrameMs": 16.700000000000273,
+          "maximumDraw": 1.3999999985098839,
+          "preparationMs": 112.19999999552965
+        },
+        {
+          "id": "koi",
+          "added": true,
+          "addMs": 0,
+          "maxFrameMs": 16.800000000000182,
+          "maximumDraw": 1.5,
+          "preparationMs": 78
+        },
+        {
+          "id": "angelfish",
+          "added": true,
+          "addMs": 0.09999999403953552,
+          "maxFrameMs": 16.699999999999818,
+          "maximumDraw": 2.7999999970197678,
+          "preparationMs": 14.399999998509884
+        },
+        {
+          "id": "neon",
+          "added": true,
+          "addMs": 0.10000000149011612,
+          "maxFrameMs": 16.699999999999818,
+          "maximumDraw": 3.2000000029802322,
+          "preparationMs": 19
+        },
+        {
+          "id": "glasscatfish",
+          "added": true,
+          "addMs": 0.10000000149011612,
+          "maxFrameMs": 16.699999999999818,
+          "maximumDraw": 1.5,
+          "preparationMs": 112.70000000298023
+        }
+      ],
+      "errors": []
+    }
+  },
+  "files": [
+    {
+      "file": "一方水境-Flutter-2.2.5-源码.zip",
+      "bytes": 36262283,
+      "sha256": "8af2e89110be41916437084971eafd25ea265b90c47203e6007aafbcaf021fdd"
+    },
+    {
+      "file": "一方水境-iOS模拟器-2.2.5.zip",
+      "bytes": 46468269,
+      "sha256": "a3b3765f2cbe693c72b28e98e296616073292100ce9c025f6a35d697c83c0819"
+    },
+    {
+      "file": "一方水境-离线预览-2.2.5.html",
+      "bytes": 13767063,
+      "sha256": "738b9a9d4f44d0a9ef269d024265ee0f58e1b8434fd6fec068a6e928073b49c4"
+    }
+  ]
+}

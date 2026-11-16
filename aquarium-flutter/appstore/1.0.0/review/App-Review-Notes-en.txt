@@ -1,0 +1,13 @@
+App Review Notes — 临水观鱼 1.0.0 (38)
+
+Device recording: [PUBLICLY ACCESSIBLE REVIEW VIDEO URL]
+
+临水观鱼 is an interactive, offline 3D aquarium for iPhone and iPad, designed for people who enjoy watching ornamental fish and aquatic scenery. The app launches directly into a populated aquarium. There is no app account, sign-in, user-generated content, or communication between users. No demo account is required. The app supports Simplified Chinese, English, and Japanese. To switch to English, open the gear icon > Language and select English.
+
+1. View and feed: In the main aquarium, tap Feed, then tap the water or choose Feed now. Drag the scene or use the front, side, and close views. The top controls switch between daylight and moonlight and turn water sound on or off. Immerse hides the controls; tap the exit icon to return.
+2. Add a free fish: Tap Add fish, select Ryukin, Vermilion, or Ink Gold, then confirm. The aquarium holds up to six fish. Planted Garden is the free scene.
+3. Test purchases: With internet access, open Add fish for paid fish or Scene for paid scenes. Select a locked item, tap the button showing Apple's localized price, and complete the StoreKit purchase. After verification, tap the confirmation button again to add the fish or apply the scene. Paid fish are Angelfish, Neon Tetra, Koi, Glass Catfish, and Blue Discus. Paid scenes are Lotus Stone Garden and Stone Lantern. Each item is a separate non-consumable purchase.
+4. Restore purchases: Open the gear icon > Purchases & restore > Restore purchases. Use the same Apple Account. Viewing and feeding work offline. StoreKit product lookup, purchase, and restoration use Apple services and require connectivity. Aquarium models and scenes are bundled with the app.
+5. Privacy: Open the gear icon > About > Privacy policy.
+
+Build 38 removes the About logo gesture and the local override for paid content. Access to paid fish and scenes is based on verified StoreKit entitlements.

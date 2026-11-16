@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+// Build the Apple Silicon simulator slice; Xcode 27 lipo rejects multi-arch verification.
+ARCHS[sdk=iphonesimulator*] = arm64

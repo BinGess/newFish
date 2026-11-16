@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#173c36" />
+    <link rel="icon" type="image/png" href="/src/assets/app-icon.png?inline" />
+    <link rel="apple-touch-icon" href="/src/assets/app-icon.png?inline" />
+    <meta name="description" content="临水观鱼，一方随身的小小鱼缸。看鱼儿自在游动，感受水下的片刻宁静。" />
+    <title>临水观鱼 · 鱼儿游动</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="page-header">
+        <a class="brand" href="./" aria-label="临水观鱼首页">
+          <span class="brand-symbol" aria-hidden="true"><img src="/src/assets/app-icon.png" alt="" /></span>
+          <span class="brand-wordmark">临水观鱼<span>LIN SHUI GUAN YU</span></span>
+        </a>
+        <div class="header-note"><span class="tiny-dot"></span> 把自然，放进口袋</div>
+        <span class="demo-label">游动体验 <span>01</span></span>
+      </header>
+
+      <main class="aquarium" id="aquarium">
+        <div id="scene" role="img" aria-label="三维鱼缸，鱼儿在水草和砂石间自由游动。可拖动改变观看角度。"></div>
+        <div class="water-vignette" aria-hidden="true"></div>
+        <div class="glass-highlight" aria-hidden="true"></div>
+        <div class="surface-glow" aria-hidden="true"></div>
+
+        <div class="loading" id="loading" role="status">
+          <div class="loading-fish"><i data-lucide="fish-symbol"></i></div>
+          <p>临水观鱼，正在苏醒</p>
+          <span>给自己一点安静的时间</span>
+        </div>
+        <div class="error-screen" id="error-screen" hidden>
+          <i data-lucide="waves" aria-hidden="true"></i>
+          <h2>水境暂时未能打开</h2>
+          <p id="error-message">请使用支持 WebGL 的新版浏览器打开。</p>
+          <button id="retry" class="primary-button">重新打开</button>
+        </div>
+
+        <div class="scene-top ui">
+          <div class="scene-heading">
+            <div class="eyebrow"><span></span> MY LITTLE AQUARIUM</div>
+            <p>看鱼儿游，也让心慢下来。</p>
+          </div>
+          <div class="scene-switches">
+            <div class="light-switch" role="group" aria-label="鱼缸光照">
+              <button id="day" class="selected" aria-label="日光" aria-pressed="true"><i data-lucide="sun" aria-hidden="true"></i><span>日光</span></button>
+              <button id="night" aria-label="月色" aria-pressed="false"><i data-lucide="moon" aria-hidden="true"></i><span>月色</span></button>
+            </div>
+            <button class="circle-button sound-button" id="sound" aria-label="打开水声" aria-pressed="false"><i data-lucide="volume-x" aria-hidden="true"></i></button>
+            <button class="circle-button" id="settings" aria-label="设置" aria-haspopup="dialog"><i data-lucide="settings" aria-hidden="true"></i></button>
+          </div>
+        </div>
+
+        <div class="scene-side ui">
+          <span class="vertical-note">一缸自在</span>
+        </div>
+
+        <div class="view-control ui" role="group" aria-label="观看角度">
+          <button id="view-front" class="active" aria-pressed="true">正面</button>
+          <span></span>
+          <button id="view-side" aria-pressed="false">侧面</button>
+          <span></span>
+          <button id="view-close" aria-pressed="false">近看</button>
+        </div>
+
+        <div class="scene-bottom ui">
+          <div class="tank-caption">
+            <span class="caption-line"></span>
+            <div><span class="tank-name" id="scenery-name">水草庭院</span><p><span id="fish-count">3</span> 尾鱼 <span class="caption-dot">·</span> <span id="light-description">日光轻落</span></p></div>
+          </div>
+          <div class="action-dock" aria-label="鱼缸操作">
+            <button id="feed" class="feed-action"><span class="dock-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span><span>投喂</span></button>
+            <span class="dock-divider"></span>
+            <button id="add-fish"><span class="dock-icon"><i data-lucide="fish-symbol" aria-hidden="true"></i><span class="plus-mark">+</span></span><span>添一尾</span></button>
+            <span class="dock-divider"></span>
+            <button id="change-scenery" aria-haspopup="dialog"><span class="dock-icon"><i data-lucide="waves" aria-hidden="true"></i></span><span>换场景</span></button>
+            <span class="dock-divider"></span>
+            <button id="immerse"><span class="dock-icon"><i data-lucide="maximize" aria-hidden="true"></i></span><span>沉浸</span></button>
+          </div>
+          <div class="scene-hint"><i data-lucide="move-horizontal" aria-hidden="true"></i><span>轻轻拖动，换个角度看它们</span></div>
+        </div>
+
+        <button class="exit-immersion circle-button" id="exit-immersion" aria-label="退出沉浸模式" hidden><i data-lucide="minimize" aria-hidden="true"></i></button>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="feeding-hint" id="feeding-hint" hidden><i data-lucide="sparkles" aria-hidden="true"></i> 轻点水面，撒下一点鱼食 <button id="cancel-feed" aria-label="取消投喂"><i data-lucide="x" aria-hidden="true"></i></button></div>
+
+        <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+          <div class="settings-navigation">
+            <button class="circle-button" id="settings-back" aria-label="返回设置" hidden><i data-lucide="arrow-left" aria-hidden="true"></i></button>
+            <h2 id="settings-title" tabindex="-1">设置</h2>
+            <button class="circle-button" id="close-settings" aria-label="关闭设置"><i data-lucide="x" aria-hidden="true"></i></button>
+          </div>
+          <div class="settings-scroll">
+            <section data-settings-page="home">
+              <h3>让水境，更合心意。</h3>
+              <p class="settings-intro">调整画面，或了解这一方小小的水境。</p>
+              <button class="settings-row" id="open-picture"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span><strong>画面调节</strong><small id="quality-summary">画面细节 · 均衡</small></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+              <button class="settings-row" id="open-about"><i data-lucide="info" aria-hidden="true"></i><span><strong>关于</strong><small>应用信息 · 隐私与反馈</small></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+              <button class="settings-row" id="restore-purchases"><i data-lucide="shield" aria-hidden="true"></i><span><strong>购买与恢复</strong><small>在 iOS 应用内永久解锁与恢复购买</small></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+              <p id="restore-status" class="settings-note" role="status"></p>
+              <button id="easter-egg-switch" class="settings-row easter-egg-row" role="switch" aria-checked="false" aria-labelledby="easter-egg-label" aria-describedby="easter-egg-description" hidden>
+                <span><strong id="easter-egg-label">彩蛋 · 全部可用</strong><small id="easter-egg-description">开启后，无需购买即可使用所有鱼种和场景。关闭后恢复购买状态。</small></span><span class="toggle-track" aria-hidden="true"></span>
+              </button>
+            </section>
+            <section data-settings-page="picture" hidden>
+              <h3>看见，水中的细节。</h3>
+              <p class="settings-intro">找到清晰度与流畅度之间，舒服的平衡。</p>
+              <p>画面细节</p>
+              <div class="quality-options" role="group" aria-label="画面细节">
+                <button class="settings-row quality-option" data-quality="smooth" aria-pressed="false"><i data-lucide="wind" aria-hidden="true"></i><span><strong>流畅</strong><small>更省电，适合长时间陪伴</small></span><i class="quality-check" data-lucide="check" aria-hidden="true"></i></button>
+                <button class="settings-row quality-option" data-quality="balanced" aria-pressed="true"><i data-lucide="scale" aria-hidden="true"></i><span><strong>均衡</strong><small>日常推荐，细节与流畅兼顾</small></span><i class="quality-check" data-lucide="check" aria-hidden="true"></i></button>
+                <button class="settings-row quality-option" data-quality="detailed" aria-pressed="false"><i data-lucide="sparkles" aria-hidden="true"></i><span><strong>细腻</strong><small>提升渲染细节，电量消耗也会更高</small></span><i class="quality-check" data-lucide="check" aria-hidden="true"></i></button>
+              </div>
+              <p class="settings-note" id="quality-notice" role="status">选择后立即生效，返回鱼缸即可查看效果。</p>
+            </section>
+            <section data-settings-page="about" hidden>
+<div class="about-brand"><button id="about-logo" class="about-logo" aria-label="临水观鱼应用 Logo"><img src="/src/assets/app-icon.png" alt="" /></button><h3 id="about-name">临水观鱼</h3><p id="about-tagline">把自然，放进口袋</p><p id="easter-egg-notice" class="settings-note" role="status"></p></div>
+              <button class="settings-row" id="open-privacy"><i data-lucide="shield" aria-hidden="true"></i><span><strong>隐私协议</strong><small>了解信息的使用与保护</small></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+              <div class="feedback-card"><p><i data-lucide="mail" aria-hidden="true"></i>反馈邮箱</p><p id="feedback-email">反馈邮箱待设置</p><button id="copy-feedback-email" class="primary-button" hidden>复制邮箱</button><p id="feedback-copy-status" class="settings-note" role="status"></p></div>
+            </section>
+            <section data-settings-page="privacy" hidden>
+              <h3>临水观鱼</h3><p id="privacy-updated" class="settings-note"></p><p id="privacy-intro"></p><div id="privacy-sections"></div>
+            </section>
+          </div>
+        </dialog>
+        <dialog id="scenery-dialog" aria-labelledby="scenery-dialog-title">
+          <div class="dialog-top"><span class="eyebrow">ANOTHER LITTLE WORLD</span><button class="circle-button" id="close-scenery" aria-label="关闭场景选择"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <div class="collection-scroll">
+            <h2 id="scenery-dialog-title">换一方风景。</h2>
+            <p class="dialog-description">水草庭院免费，其他场景可在 iOS 应用内永久解锁。</p>
+            <p id="scenery-loading" class="collection-status" role="status">正在加载场景缩略图…</p>
+            <div id="scenery-choices" class="scenery-choices"></div>
+          </div>
+          <div class="collection-footer"><span id="scenery-selection-note" role="status" aria-live="polite">确认后更换鱼缸场景</span><button id="confirm-scenery" class="primary-button">使用此场景</button></div>
+        </dialog>
+        <dialog id="fish-dialog" aria-labelledby="fish-dialog-title">
+          <div class="dialog-top"><span class="eyebrow">A NEW LITTLE FRIEND</span><button class="circle-button" id="close-dialog" aria-label="关闭选择鱼儿"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <div class="collection-scroll">
+            <h2 id="fish-dialog-title">遇见，下一尾欢喜。</h2>
+            <p class="dialog-description">前三种鱼免费，其他鱼种可在 iOS 应用内永久解锁。</p>
+            <div class="fish-choices" id="fish-choices"></div>
+          </div>
+          <div class="collection-footer"><span id="fish-selection-note" role="status" aria-live="polite">这个小天地，最多住下 6 尾鱼</span><button id="confirm-fish" class="primary-button">添入鱼缸</button></div>
+        </dialog>
+      </main>
+
+      <footer class="page-footer">
+        <p>不必赶路，就在这里停一会儿。</p>
+        <span>临水观鱼 <span class="footer-dot">/</span> 游动体验</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

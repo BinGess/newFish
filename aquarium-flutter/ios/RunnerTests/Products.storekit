@@ -1,0 +1,76 @@
+{
+  "identifier": "A179FE43-958B-4C46-A812-000000002300",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "100001",
+      "localizations": [{"description": "永久解锁神仙鱼", "displayName": "神仙鱼", "locale": "zh_CN"}],
+      "productID": "app.oneaquarium.fish.angelfish",
+      "referenceName": "神仙鱼",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "100002",
+      "localizations": [{"description": "永久解锁霓虹灯鱼", "displayName": "霓虹灯鱼", "locale": "zh_CN"}],
+      "productID": "app.oneaquarium.fish.neon",
+      "referenceName": "霓虹灯鱼",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "100003",
+      "localizations": [{"description": "永久解锁锦鲤", "displayName": "锦鲤", "locale": "zh_CN"}],
+      "productID": "app.oneaquarium.fish.kois",
+      "referenceName": "锦鲤",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "100004",
+      "localizations": [{"description": "永久解锁玻璃鲶", "displayName": "玻璃鲶", "locale": "zh_CN"}],
+      "productID": "app.oneaquarium.fish.glasscatfish",
+      "referenceName": "玻璃鲶",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "100005",
+      "localizations": [{"description": "永久解锁蓝纹七彩", "displayName": "蓝纹七彩", "locale": "zh_CN"}],
+      "productID": "app.oneaquarium.fish.discus",
+      "referenceName": "蓝纹七彩",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "100006",
+      "localizations": [{"description": "永久解锁荷影石庭", "displayName": "荷影石庭", "locale": "zh_CN"}],
+      "productID": "app.oneaquarium.scenery.zen",
+      "referenceName": "荷影石庭",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "100007",
+      "localizations": [{"description": "永久解锁砂影石灯", "displayName": "砂影石灯", "locale": "zh_CN"}],
+      "productID": "app.oneaquarium.scenery.reef",
+      "referenceName": "砂影石灯",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "zh_CN",
+    "_storefront": "CHN"
+  },
+  "subscriptionGroups": [],
+  "version": {"major": 3, "minor": 0}
+}

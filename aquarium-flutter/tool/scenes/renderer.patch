@@ -1,0 +1,135 @@
+--- src/environment.js
++++ src/environment.js
+@@ -187,6 +187,8 @@
+   return material;
+ }
+ 
++import { buildScenery, palettes } from './scenery.js';
++
+ export class AquariumEnvironment {
+   constructor(scene) {
+     this.scene = scene;
+@@ -219,26 +221,60 @@
+     this.group.add(sand);
+     this.sand = sand;
+     this.createBackground();
++    const tank = this.group;
++    this.group = new THREE.Group();
+     this.createRocks();
+     this.createWood();
+     this.createPlants();
++    this.scenery = { garden: this.group };
++    tank.add(this.group);
++    this.group = tank;
++    this.setScenery('garden');
+     this.createParticles();
+     this.createBubbles();
+     this.createSurface();
+     this.createLightShafts();
+     this.glass = new TankGlass(scene, this.time, this.daylight);
++  }
++
++  setScenery(name) {
++    if (typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(palettes, name)) throw new Error('未知鱼缸场景');
++    if (this.sceneryName === name) return;
++    if (!this.scenery[name]) {
++      this.scenery[name] = buildScenery(name);
++      this.group.add(this.scenery[name]);
++    }
++    for (const [key, group] of Object.entries(this.scenery)) group.visible = key === name;
++    this.sceneryName = name;
++    const palette = palettes[name];
++    this.sand.material.color.set(palette.sand);
++    this.rim.color.set(palette.rim);
++    this.waterDay.set(palette.water);
++    this.waterNight.set(palette.night);
++    this.groundDay.set(palette.ground);
++    this.backdrop.uLow.value.fromArray(palette.low);
++    this.backdrop.uHigh.value.fromArray(palette.high);
+   }
+ 
+   createBackground() {
++    this.waterDay = new THREE.Color();
++    this.waterNight = new THREE.Color();
++    this.groundDay = new THREE.Color();
++    this.backdrop = {
++      uTime: this.time, uDay: this.daylight,
++      uLow: { value: new THREE.Vector3() }, uHigh: { value: new THREE.Vector3() },
++    };
+     const material = new THREE.ShaderMaterial({
+-      uniforms: { uTime: this.time, uDay: this.daylight },
++      uniforms: this.backdrop,
+       vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+       fragmentShader: `
+         varying vec2 vUv; uniform float uTime; uniform float uDay;
++        uniform vec3 uLow; uniform vec3 uHigh;
+         ${causticCode}
+         void main(){
+-          vec3 day=mix(vec3(.025,.070,.055),vec3(.080,.160,.120),pow(vUv.y,.8));
++          vec3 day=mix(uLow,uHigh,pow(vUv.y,.8));
+           vec3 night=mix(vec3(.008,.018,.027),vec3(.023,.052,.068),vUv.y);
++          night += max(uHigh-vec3(.080,.160,.120), vec3(0.))*.22;
+           vec3 c=mix(night,day,uDay);
+           float light=exp(-pow((vUv.x-.42)*3.,2.))*pow(vUv.y,2.);
+           c+=vec3(.018,.030,.022)*light*uDay;
+@@ -536,7 +572,7 @@
+     this.time.value = time;
+     this.daylight.value = dayAmount;
+     this.ambient.intensity = THREE.MathUtils.lerp(.38, 1.35, dayAmount);
+-    this.ambient.groundColor.set('#454b3c').lerp(new THREE.Color('#68725d'), dayAmount);
++    this.ambient.groundColor.set('#454b3c').lerp(this.groundDay, dayAmount);
+     this.sun.intensity = THREE.MathUtils.lerp(.65, 2.35, dayAmount);
+     this.sun.color.setRGB(
+       THREE.MathUtils.lerp(.53, 1, dayAmount),
+@@ -546,7 +582,7 @@
+     this.rim.intensity = THREE.MathUtils.lerp(.7, 1.1, dayAmount);
+     this.fill.intensity = THREE.MathUtils.lerp(4, 9, dayAmount);
+     this.scene.environmentIntensity = THREE.MathUtils.lerp(.30, .68, dayAmount);
+-    this.scene.fog.color.set('#427d70').lerp(new THREE.Color('#102430'), 1 - dayAmount);
++    this.scene.fog.color.copy(this.waterNight).lerp(this.waterDay, dayAmount);
+     this.scene.background.copy(this.scene.fog.color);
+     this.scene.fog.density = THREE.MathUtils.lerp(.022, .016, dayAmount);
+     this.updateBubbles(dt, time);
+--- src/aquarium.js
++++ src/aquarium.js
+@@ -189,6 +189,7 @@
+   }
+ 
+   setPaused(paused) { this.paused = paused; }
++  setScenery(name) { this.environment.setScenery(name); }
+   setNight(night) { this.night = night; }
+   setFeeding(active) { this.feeding = active; }
+ 
+--- src/native-entry.js
++++ src/native-entry.js
+@@ -12,7 +12,7 @@
+ const state = () => ({
+   ready, count: aquarium?.fish.length || 0, paused: aquarium?.paused ?? true,
+   night: aquarium?.night ?? false, feeding: aquarium?.feeding ?? false,
+-  sound: sound.active, view, quality,
++  sound: sound.active, view, quality, scenery: aquarium?.environment?.sceneryName ?? 'garden',
+ });
+ const publish = (requestId) => { const data = state(); post('state', { ...data, requestId }); return data; };
+ 
+@@ -21,6 +21,10 @@
+     if (!ready || !aquarium) throw new Error('水境尚未准备好');
+     switch (message.action) {
+       case 'pause': aquarium.setPaused(Boolean(message.value)); break;
++      case 'scenery':
++        aquarium.setScenery(message.value);
++        try { localStorage.setItem('aquariumScenery', message.value); } catch {}
++        break;
+       case 'light': aquarium.setNight(Boolean(message.value)); break;
+       case 'view':
+         if (!['front', 'side', 'close'].includes(message.value)) throw new Error('未知视角');
+@@ -75,6 +79,10 @@
+       onCountChange() { if (ready) publish(); },
+       onFeed() { aquarium.setFeeding(false); publish(); post('fed'); },
+     });
++    try {
++      const saved = localStorage.getItem('aquariumScenery');
++      if (saved && aquarium.environment) aquarium.setScenery(saved);
++    } catch {}
+   } catch (error) {
+     post('error', { message: '水境未能完成初始化，请重新打开。' });
+     console.error(error);

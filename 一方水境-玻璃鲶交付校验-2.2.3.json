@@ -1,0 +1,53 @@
+{
+  "version": "2.2.3",
+  "build": 34,
+  "testsPassed": 83,
+  "archiveCRC": true,
+  "sourceAndSimulatorAssetsMatch": true,
+  "normalEntrypoint": true,
+  "renderer": {
+    "offline": true,
+    "nativePreviewViews": 3,
+    "scenes": 3,
+    "dayAndNight": true,
+    "maxSixFish": true,
+    "phoneTabletWindows": 4,
+    "catalogCount": 8,
+    "webGlassSelection": true,
+    "webFeeding": true,
+    "errors": [],
+    "network": []
+  },
+  "files": [
+    {
+      "file": "一方水境-Flutter-2.2.3-源码.zip",
+      "bytes": 36258564,
+      "sha256": "ac9201f999c530443006ef823ad0e7c45054b96a779f05d1562dfe9ae30c4e7a"
+    },
+    {
+      "file": "一方水境-iOS模拟器-2.2.3.zip",
+      "bytes": 46474973,
+      "sha256": "0ac99aff8dbab8c447c65a55e4aabb05f82640fa5ec91d427bda8eb886d1e27a"
+    },
+    {
+      "file": "一方水境-玻璃鲶效果预览-2.2.3.png",
+      "bytes": 324921,
+      "sha256": "a463bd4c3547319864b637b3cff69a8f585d02a61ae3f056d1eab2a5130ab57b"
+    },
+    {
+      "file": "一方水境-玻璃鲶优化对比-2.2.3.png",
+      "bytes": 308310,
+      "sha256": "8bb1a52dc06deb0004eeb37aa805df097c93a7c77f85db766b16baeff5b6260d"
+    },
+    {
+      "file": "一方水境-玻璃鲶动态预览-2.2.3.mp4",
+      "bytes": 606356,
+      "sha256": "022e5b72f13d4ce2f9acf2455592eecdd4472605c29878f961e165f5b34db456"
+    },
+    {
+      "file": "一方水境-离线预览-2.2.3.html",
+      "bytes": 13770445,
+      "sha256": "dbc3c4270f46d65f94b25cf0863e7c73b3b1207bef2e32151d57eaa9a718951e"
+    }
+  ]
+}

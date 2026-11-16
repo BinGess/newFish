@@ -1,0 +1,97 @@
+{
+  "name": "临水观鱼",
+  "tagline": "把自然，放进口袋",
+  "feedbackEmail": "",
+  "privacyUpdated": "2026年11月9日",
+  "privacyIntro": "这份隐私协议说明当前版本的临水观鱼如何处理信息。我们希望你能安心地享受这一方小小的水境。",
+  "privacySections": [
+    {
+      "title": "1. 本地观赏与操作",
+      "body": "当前版本无需注册或登录。鱼儿、场景、画面调节和水声由设备本地运行；应用不会因这些操作主动收集或上传你的姓名、联系方式、位置或鱼缸操作记录。"
+    },
+    {
+      "title": "2. 权限与第三方服务",
+      "body": "当前版本不请求相机、麦克风、通讯录或定位权限，也未接入广告或行为统计服务。原生应用的鱼缸资源随安装包提供，可离线使用；通过网站访问体验页面时，网站托管服务会按其自身规则处理访问所需的网络信息。"
+    },
+    {
+      "title": "3. 应用内购买",
+      "body": "水草庭院和琉金、朱砂、墨金鱼种免费，其他鱼种和场景通过 Apple App Store 单项购买、永久解锁，无订阅或自动续费。付款、Apple 账户认证和交易记录由 Apple 按其隐私政策处理；应用通过 StoreKit 在本机验证交易，仅使用商品标识和有效购买权益判断解锁、恢复及退款状态，不接收你的银行卡信息或 Apple 账户密码，不向开发者服务器上传购买记录。已购内容可使用同一 Apple 账户恢复。商店购买和恢复需要网络，已验证的本机权益可离线使用。"
+    },
+    {
+      "title": "4. 反馈邮件",
+      "body": "复制反馈邮箱仅在你主动点击时写入系统剪贴板，不会自动读取剪贴板或发送邮件。你自行发送反馈后，邮件地址、邮件正文及主动附带的图片等内容仅用于处理问题和回复反馈。请不要在反馈中提供密码或其他敏感信息。"
+    },
+    {
+      "title": "5. 信息管理",
+      "body": "当前版本不建立用户账号或云端鱼缸档案。应用运行中的鱼缸状态保留在本机。语言偏好与本地设置仅保存在这台设备上，不会上传；选择“跟随系统”时，应用使用设备提供的语言设置。若你曾发送反馈，可通过同一反馈邮箱联系，要求更正或删除反馈中提供的信息。"
+    },
+    {
+      "title": "6. 协议更新与联系",
+      "body": "如后续加入账号或其他涉及个人信息的功能，我们会更新此协议，并在需要时另行说明信息用途与授权方式。你可以随时在“设置 › 关于 › 隐私协议”查看当前说明。反馈联系方式见“关于”页面。"
+    }
+  ],
+  "localizations": {
+    "en": {
+      "tagline": "A little nature in your pocket",
+      "privacyUpdated": "November 9, 2026",
+      "privacyIntro": "This policy explains how the current version of 临水观鱼 handles information, so you can enjoy your little aquatic world with peace of mind.",
+      "privacySections": [
+        {
+          "title": "1. Local viewing and interaction",
+          "body": "No registration or sign-in is required. Fish, scenes, picture adjustments and water sound run locally on your device. The app does not actively collect or upload your name, contact details, location or aquarium interaction history through these activities."
+        },
+        {
+          "title": "2. Permissions and third-party services",
+          "body": "The current version does not request camera, microphone, contacts or location access, and includes no advertising or behavioral analytics services. Aquarium resources are bundled with the native app and work offline. When you access the experience through a website, the hosting service processes the network information needed for access under its own policies."
+        },
+        {
+          "title": "3. In-app purchases",
+          "body": "Planted Garden and the Ryukin, Vermilion and Ink Gold fish are free. Other fish and scenes are available through individual Apple App Store purchases that unlock them permanently, without subscriptions or automatic renewal. Apple handles payments, Apple Account authentication and transaction records under its privacy policy. The app verifies transactions locally with StoreKit and uses only product identifiers and valid purchase entitlements to determine access, restoration and refund status. It does not receive your bank card details or Apple Account password, or upload purchase records to a developer server. Restore purchased content with the same Apple Account. Purchasing and restoring require a network connection; verified local entitlements work offline."
+        },
+        {
+          "title": "4. Feedback email",
+          "body": "Copying the feedback email writes to the system clipboard only when you tap the copy button. The app does not automatically read the clipboard or send email. If you send feedback yourself, your email address, message and any attachments you choose to include are used only to address the issue and reply. Please do not include passwords or other sensitive information."
+        },
+        {
+          "title": "5. Managing information",
+          "body": "The current version does not create user accounts or cloud aquarium profiles. Aquarium state during use remains on the device. Language preferences and local settings are saved only on this device and are not uploaded. With “Follow system”, the app uses the language settings supplied by your device. If you have sent feedback, contact the same feedback address to request correction or deletion of the information you provided."
+        },
+        {
+          "title": "6. Policy updates and contact",
+          "body": "If accounts or other features involving personal information are introduced, we will update this policy and explain information use and authorization when needed. You can view the current policy at Settings › About › Privacy policy. Feedback contact details are shown on the About page."
+        }
+      ]
+    },
+    "ja": {
+      "tagline": "ポケットに、小さな自然を",
+      "privacyUpdated": "2026年11月9日",
+      "privacyIntro": "このポリシーは、临水观鱼の現在のバージョンにおける情報の取り扱いを説明します。小さな水の世界を、安心してお楽しみください。",
+      "privacySections": [
+        {
+          "title": "1. 端末内での鑑賞と操作",
+          "body": "登録やログインは必要ありません。魚、風景、画面調整、水音は端末内で動作します。これらの操作により、アプリが氏名、連絡先、位置情報、水槽の操作履歴を能動的に収集したり、アップロードしたりすることはありません。"
+        },
+        {
+          "title": "2. 権限と外部サービス",
+          "body": "現在のバージョンは、カメラ、マイク、連絡先、位置情報へのアクセスを要求せず、広告や行動分析サービスも使用していません。ネイティブアプリの水槽リソースはインストールパッケージに含まれ、オフラインで利用できます。ウェブサイトで体験ページにアクセスする場合、ホスティングサービスは、アクセスに必要なネットワーク情報を自身の規則に従って処理します。"
+        },
+        {
+          "title": "3. アプリ内購入",
+          "body": "水草の庭と琉金・朱砂・墨金は無料です。その他の魚と風景は Apple App Store で個別に購入すると永久に利用でき、サブスクリプションや自動更新はありません。支払い、Apple Account の認証、取引記録は、Apple が自身のプライバシーポリシーに従って処理します。アプリは StoreKit で端末内の取引を検証し、商品識別子と有効な購入権利のみを使用して、解放、復元、返金の状態を判断します。カード情報や Apple Account のパスワードを受け取ることはなく、購入記録を開発者のサーバーにアップロードすることもありません。購入済みの内容は同じ Apple Account で復元できます。購入と復元にはネットワーク接続が必要ですが、端末内で検証済みの利用権はオフラインで利用できます。"
+        },
+        {
+          "title": "4. お問い合わせメール",
+          "body": "メールアドレスのコピーは、コピー操作を行ったときだけシステムのクリップボードに書き込みます。クリップボードを自動で読み取ったり、メールを送信したりすることはありません。ご自身でお問い合わせを送信した場合、メールアドレス、本文、任意で添付された画像などは、問題への対応と返信のためにのみ使用します。パスワードなどの機密情報は送信しないでください。"
+        },
+        {
+          "title": "5. 情報の管理",
+          "body": "現在のバージョンでは、ユーザーアカウントやクラウド上の水槽プロフィールを作成しません。使用中の水槽の状態は端末内に保持されます。言語設定やローカル設定はこの端末にのみ保存され、アップロードされません。「システムに合わせる」を選ぶと、端末から提供される言語設定を使用します。お問い合わせを送信したことがある場合は、同じメールアドレスに連絡し、提供した情報の訂正や削除を求めることができます。"
+        },
+        {
+          "title": "6. ポリシーの更新と連絡先",
+          "body": "今後、アカウントや個人情報に関わる機能を追加する場合は、このポリシーを更新し、必要に応じて情報の用途や許可の方法を説明します。現在の内容は「設定 › このアプリについて › プライバシーポリシー」でいつでも確認できます。お問い合わせ先は「このアプリについて」ページをご覧ください。"
+        }
+      ]
+    }
+  }
+}

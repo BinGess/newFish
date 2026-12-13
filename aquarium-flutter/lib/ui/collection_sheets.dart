@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../aquarium/aquarium_session.dart';
+import '../aquarium/fish_preview.dart';
 import 'aquarium_theme.dart';
 import '../purchases/purchase_catalog.dart';
 import '../purchases/purchase_controller.dart';
@@ -13,21 +14,29 @@ extension SceneryPresentation on AquariumScenery {
     AquariumScenery.garden => l.garden,
     AquariumScenery.zen => l.zen,
     AquariumScenery.reef => l.reef,
+    AquariumScenery.redSea => l.redSea,
+    AquariumScenery.oasis => l.oasis,
   };
   String description(AppLocalizations l) => switch (this) {
     AquariumScenery.garden => l.gardenDescription,
     AquariumScenery.zen => l.zenDescription,
     AquariumScenery.reef => l.reefDescription,
+    AquariumScenery.redSea => l.redSeaDescription,
+    AquariumScenery.oasis => l.oasisDescription,
   };
   IconData get icon => switch (this) {
     AquariumScenery.garden => Icons.grass,
     AquariumScenery.zen => Icons.landscape_outlined,
     AquariumScenery.reef => Icons.water_outlined,
+    AquariumScenery.redSea => Icons.waves,
+    AquariumScenery.oasis => Icons.landscape,
   };
   Color get scrim => switch (this) {
     AquariumScenery.garden => const Color(0xff10231f),
     AquariumScenery.zen => const Color(0xff241f18),
     AquariumScenery.reef => const Color(0xff172a2e),
+    AquariumScenery.redSea => const Color(0xff153b50),
+    AquariumScenery.oasis => const Color(0xff3f3925),
   };
 }
 
@@ -40,16 +49,21 @@ List<(String, String, String)> fishCollection(AppLocalizations l) => [
   ('koi', l.koi, l.koiDescription),
   ('glasscatfish', l.glasscatfish, l.glasscatfishDescription),
   ('discus', l.discus, l.discusDescription),
+  ('butterfly', l.butterfly, l.butterflyDescription),
+  ('anthias', l.anthias, l.anthiasDescription),
 ];
 
 class FishCollectionSheet extends StatefulWidget {
   const FishCollectionSheet({
     super.key,
-    required this.count,
     required this.purchases,
     this.onSelected,
+    required this.residents,
+    required this.onRemove,
   });
-  final int count;
+  int get count => residents.length;
+  final List<TankFish> residents;
+  final Future<void> Function(int id) onRemove;
   final PurchaseController purchases;
   final ValueChanged<String>? onSelected;
   @override
@@ -58,6 +72,38 @@ class FishCollectionSheet extends StatefulWidget {
 
 class _FishCollectionSheetState extends State<FishCollectionSheet> {
   int selected = 0;
+  late bool managing = widget.count >= 6;
+  bool removing = false;
+
+  Future<void> _remove(TankFish fish, String name) async {
+    if (removing) return;
+    setState(() => removing = true);
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(context.strings.removeNamed(name)),
+          content: Text(context.strings.removeHint),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(context.strings.removeAction),
+            ),
+          ],
+        ),
+      );
+      if (mounted && confirmed == true && widget.residents.contains(fish)) {
+        await widget.onRemove(fish.id);
+      }
+    } finally {
+      if (mounted) setState(() => removing = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -68,53 +114,130 @@ class _FishCollectionSheetState extends State<FishCollectionSheet> {
   Widget build(BuildContext context) {
     final collection = fishCollection(context.strings);
     final fish = collection[selected];
+    final names = {for (final item in collection) item.$1: item.$2};
+    final tabs = Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        for (final mode in [false, true])
+          ChoiceChip(
+            label: Text(
+              mode
+                  ? '${context.strings.myTank} · ${widget.count}'
+                  : context.strings.addFish,
+            ),
+            selected: managing == mode,
+            onSelected: (_) => setState(() => managing = mode),
+          ),
+      ],
+    );
     return AnimatedBuilder(
       animation: widget.purchases,
       builder: (context, _) => _CollectionFrame(
-        title: context.strings.fishCollectionTitle,
-        note: widget.count >= 6
+        title: managing
+            ? context.strings.myTank
+            : context.strings.fishCollectionTitle,
+        note: widget.count >= 6 && !managing
             ? context.strings.tankFull
             : context.strings.tankCount(widget.count),
         action: context.strings.addSpecies(fish.$2),
         purchases: widget.purchases,
         product: PurchaseCatalog.fishProduct(fish.$1),
+        footer: managing
+            ? OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+              )
+            : null,
         onConfirm: widget.count >= 6
             ? null
             : () => Navigator.pop(context, fish.$1),
-        children: [
-          Text(context.strings.fishCollectionDescription),
-          const SizedBox(height: 18),
-          _ChoiceGrid(
-            children: [
-              for (var i = 0; i < collection.length; i++)
-                _ChoiceCard(
-                  label: collection[i].$2,
-                  badge: accessLabel(
-                    context.strings,
-                    widget.purchases,
-                    PurchaseCatalog.fishProduct(collection[i].$1),
+        children: managing
+            ? [
+                tabs,
+                const SizedBox(height: 16),
+                if (widget.residents.isEmpty) Text(context.strings.emptyTank),
+                for (final resident in widget.residents)
+                  Builder(
+                    builder: (context) {
+                      final name =
+                          '${names[resident.species] ?? resident.species} · ${resident.id.toString().padLeft(2, '0')}';
+                      return ListTile(
+                        key: ValueKey('resident-${resident.id}'),
+                        contentPadding: EdgeInsets.zero,
+                        leading:
+                            const {
+                              'butterfly',
+                              'anthias',
+                            }.contains(resident.species)
+                            ? const SizedBox(
+                                width: 48,
+                                child: Icon(Icons.set_meal_outlined),
+                              )
+                            : Image.asset(
+                                'assets/fish/${resident.species}.webp',
+                                width: 48,
+                              ),
+                        title: Text(name),
+                        trailing: IconButton(
+                          tooltip: context.strings.removeNamed(name),
+                          icon: const Icon(Icons.remove_circle_outline),
+                          onPressed: removing
+                              ? null
+                              : () => _remove(resident, name),
+                        ),
+                      );
+                    },
                   ),
-                  selected: selected == i,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    setState(() => selected = i);
-                    if (widget.count < 6) {
-                      widget.onSelected?.call(collection[i].$1);
-                    }
-                  },
-                  child: SizedBox(
-                    height: 72,
-                    child: Image.asset(
-                      'assets/fish/${collection[i].$1}.webp',
-                      fit: BoxFit.contain,
-                    ),
-                  ),
+              ]
+            : [
+                tabs,
+                const SizedBox(height: 12),
+                Text(context.strings.fishCollectionDescription),
+                const SizedBox(height: 8),
+                Text(fish.$3),
+                const SizedBox(height: 18),
+                _ChoiceGrid(
+                  children: [
+                    for (var i = 0; i < collection.length; i++)
+                      _ChoiceCard(
+                        label: collection[i].$2,
+                        badge: accessLabel(
+                          context.strings,
+                          widget.purchases,
+                          PurchaseCatalog.fishProduct(collection[i].$1),
+                        ),
+                        selected: selected == i,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => selected = i);
+                          if (widget.count < 6) {
+                            widget.onSelected?.call(collection[i].$1);
+                          }
+                        },
+                        child: SizedBox(
+                          height: 72,
+                          child:
+                              const {
+                                'butterfly',
+                                'anthias',
+                              }.contains(collection[i].$1)
+                              ? FishPreview(
+                                  id: collection[i].$1,
+                                  view: 'side',
+                                  paused: true,
+                                )
+                              : Image.asset(
+                                  'assets/fish/${collection[i].$1}.webp',
+                                  fit: BoxFit.contain,
+                                ),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          PurchaseHelp(purchases: widget.purchases),
-        ],
+                const SizedBox(height: 18),
+                PurchaseHelp(purchases: widget.purchases),
+              ],
       ),
     );
   }
@@ -152,6 +275,8 @@ class _SceneryCollectionSheetState extends State<SceneryCollectionSheet> {
           : () => Navigator.pop(context, selected),
       children: [
         Text(context.strings.sceneryCollectionDescription),
+        const SizedBox(height: 8),
+        Text(selected.description(context.strings)),
         const SizedBox(height: 18),
         _ChoiceGrid(
           children: [
@@ -172,10 +297,32 @@ class _SceneryCollectionSheetState extends State<SceneryCollectionSheet> {
                   borderRadius: BorderRadius.circular(8),
                   child: AspectRatio(
                     aspectRatio: 1.5,
-                    child: Image.asset(
-                      'assets/previews/${scenery.name}-day.webp',
-                      fit: BoxFit.cover,
-                    ),
+                    child:
+                        scenery == AquariumScenery.redSea ||
+                            scenery == AquariumScenery.oasis
+                        ? DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  scenery.scrim,
+                                  scenery == AquariumScenery.redSea
+                                      ? const Color(0xff47a6b0)
+                                      : const Color(0xffbda274),
+                                ],
+                              ),
+                            ),
+                            child: Icon(
+                              scenery.icon,
+                              size: 42,
+                              color: const Color(0xfff1e5c7),
+                            ),
+                          )
+                        : Image.asset(
+                            'assets/previews/${scenery.name}-day.webp',
+                            fit: BoxFit.cover,
+                          ),
                   ),
                 ),
               ),
@@ -197,12 +344,14 @@ class _CollectionFrame extends StatelessWidget {
     required this.children,
     required this.purchases,
     required this.product,
+    this.footer,
   });
   final String title, note, action;
   final VoidCallback? onConfirm;
   final List<Widget> children;
   final PurchaseController purchases;
   final String? product;
+  final Widget? footer;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -215,7 +364,7 @@ class _CollectionFrame extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: IconButton(
                     tooltip: context.strings.closeSelection,
                     onPressed: () => Navigator.pop(context),
@@ -228,12 +377,13 @@ class _CollectionFrame extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(note, textAlign: TextAlign.center),
                 const SizedBox(height: 12),
-                PurchaseAction(
-                  purchases: purchases,
-                  product: product,
-                  onUse: onConfirm,
-                  useLabel: action,
-                ),
+                footer ??
+                    PurchaseAction(
+                      purchases: purchases,
+                      product: product,
+                      onUse: onConfirm,
+                      useLabel: action,
+                    ),
               ],
             ),
           ),
@@ -245,7 +395,7 @@ class _CollectionFrame extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 0, 12, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(22, 0, 12, 10),
               child: Row(
                 children: [
                   Expanded(
@@ -312,12 +462,13 @@ class _CollectionFrame extends StatelessWidget {
                       ),
                     ),
                   if (!compact) const SizedBox(height: 10),
-                  PurchaseAction(
-                    purchases: purchases,
-                    product: product,
-                    onUse: onConfirm,
-                    useLabel: action,
-                  ),
+                  footer ??
+                      PurchaseAction(
+                        purchases: purchases,
+                        product: product,
+                        onUse: onConfirm,
+                        useLabel: action,
+                      ),
                 ],
               ),
             ),

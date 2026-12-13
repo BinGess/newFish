@@ -3,7 +3,9 @@ import { SPINE_STATIONS, spineWeights, bodyAngles, midline, skinPoint, BODY_COUN
 import { swimSpecies } from './swim-species.js';
 export { SPINE_STATIONS, spineWeights } from './swim-kinematics.js';
 
-// Stations follow the goldfish's spine from its firm head to the flexible tail.
+const attachmentEuler = new THREE.Euler(0, 0, 0, 'YZX');
+
+// Stations follow the fish's spine from its firm head to the flexible tail.
 // All surfaces share this skeleton; a skin image remains continuous across it.
 export class FishRig {
   constructor(group, config = swimSpecies()) {
@@ -13,6 +15,7 @@ export class FishRig {
     this.bones = SPINE_STATIONS.map((x, i) => {
       const bone = new THREE.Bone();
       bone.name = `spine-${i < BODY_COUNT ? 'body' : 'tail'}-${i}`;
+      bone.rotation.order = 'YZX';
       bone.position.x = x;
       return bone;
     });
@@ -42,9 +45,8 @@ export class FishRig {
     const box = geometry.boundingBox;
     const reach = Math.max(Math.abs(box.min.x - SPINE_STATIONS[0]), Math.abs(box.max.x - SPINE_STATIONS[0]))
       + Math.max(Math.abs(box.min.z), Math.abs(box.max.z));
-    // Maximum chord displacement for the 1.05-radian tail limit, plus membrane
-    // flex. Long tail sheets need more space than a cheek or chest fin.
-    const padding = 2 * Math.sin(1.05 / 2) * reach + .12;
+    // Maximum chord displacement for the 1.32-radian crescent tail limit, vertical arch, plus membrane flex.
+    const padding = 2 * Math.sin(1.35 / 2) * reach + .24;
     mesh.boundingSphere = geometry.boundingSphere.clone();
     mesh.boundingSphere.radius += padding;
     mesh.boundingBox = box.clone().expandByScalar(padding);
@@ -58,19 +60,20 @@ export class FishRig {
     }
   }
 
-  update(phase, stroke, turnBend, turnAngles = null, simulatedAngles = null) {
+  update(phase, stroke, turnBend, turnAngles = null, simulatedAngles = null, pitchBend = 0) {
     const angles = simulatedAngles ? [...simulatedAngles]
       : bodyAngles(phase, stroke * this.config.undulation, turnAngles || [], turnBend, this.config);
     while (angles.length < SPINE_STATIONS.length) angles.push(angles[BODY_COUNT - 1]);
-    const points = midline(angles);
+    const points = midline(angles, pitchBend);
     for (let i = 0; i < this.bones.length; i++) {
-      this.bones[i].position.set(points[i].x, 0, points[i].z);
-      this.bones[i].rotation.y = points[i].angle;
+      this.bones[i].position.set(points[i].x, points[i].y, points[i].z);
+      this.bones[i].rotation.set(0, points[i].angle, points[i].pitchAngle, 'YZX');
     }
     for (const { object, rest, rotation } of this.headAttachments) {
-      const pose = skinPoint(rest, angles, points);
+      const pose = skinPoint(rest, angles, points, pitchBend);
       object.position.set(pose.x, pose.y, pose.z);
-      object.quaternion.setFromAxisAngle(FishRig.up, pose.angle).multiply(rotation);
+      attachmentEuler.set(0, pose.angle, pose.pitchAngle, 'YZX');
+      object.quaternion.setFromEuler(attachmentEuler).multiply(rotation);
     }
   }
 

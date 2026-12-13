@@ -2,23 +2,18 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'purchase_catalog.dart';
-import 'easter_egg_controller.dart';
 import '../l10n/app_notice.dart';
 
 /// The native StoreKit 2 bridge returns only cryptographically verified,
-/// non-revoked ownership. The local easter egg only overrides permission to use.
+/// non-revoked ownership.
 class PurchaseController extends ChangeNotifier {
   PurchaseController({
     MethodChannel? channel,
     bool? supported,
-    EasterEggController? easterEgg,
   }) : _channel = channel ?? const MethodChannel('app.oneaquarium/purchases'),
-       easterEgg = easterEgg ?? EasterEggController(),
-       _ownsEasterEgg = easterEgg == null,
        supported =
            supported ??
            (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-    this.easterEgg.addListener(_notify);
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'changed' && !_disposed) {
         final previous = Set<String>.from(_owned);
@@ -36,8 +31,6 @@ class PurchaseController extends ChangeNotifier {
   }
 
   final MethodChannel _channel;
-  final EasterEggController easterEgg;
-  final bool _ownsEasterEgg;
   final bool supported;
   Set<String> _owned = {};
   Set<String> _pending = {};
@@ -51,9 +44,7 @@ class PurchaseController extends ChangeNotifier {
   bool get busy => loading || processing;
   bool owns(String product) => _owned.contains(product);
   bool canUseProduct(String? product) =>
-      product == null ||
-      owns(product) ||
-      (easterEgg.enabled && PurchaseCatalog.productIds.contains(product));
+      product == null || owns(product);
   bool pending(String product) => _pending.contains(product);
   String? price(String product) => _prices[product];
   bool canBuy(String product) =>
@@ -62,7 +53,6 @@ class PurchaseController extends ChangeNotifier {
       !busy &&
       !pending(product) &&
       price(product) != null &&
-      !easterEgg.enabled &&
       !owns(product);
   bool canUseFish(String id) =>
       PurchaseCatalog.freeFish.contains(id) ||
@@ -72,7 +62,7 @@ class PurchaseController extends ChangeNotifier {
       PurchaseCatalog.freeScenery.contains(id) ||
       (PurchaseCatalog.paidScenery.contains(id) &&
           canUseProduct(PurchaseCatalog.sceneryProduct(id)));
-  // Native ownership and local settings determine the effective renderer access.
+  // Use the same entitlements in Flutter and the aquarium renderer.
   Map<String, Object> get rendererAccess => {
     'fish': [
       ...PurchaseCatalog.freeFish,
@@ -219,8 +209,6 @@ class PurchaseController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    easterEgg.removeListener(_notify);
-    if (_ownsEasterEgg) easterEgg.dispose();
     _channel.setMethodCallHandler(null);
     super.dispose();
   }

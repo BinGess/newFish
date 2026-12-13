@@ -102,14 +102,14 @@ void main() {
     await capture('settings-ja');
     await tester.tap(find.byTooltip(ja.back));
     await tester.pumpAndSettle();
-    expect(find.text(ja.addFish), findsOneWidget);
+    expect(find.text(ja.fishManager), findsOneWidget);
     expect(session.count, 4);
     expect(
       (await session.inspect())['elapsed'] as num,
       greaterThanOrEqualTo(before['elapsed'] as num),
     );
     await capture('aquarium-ja');
-    await tester.tap(find.text(ja.addFish));
+    await tester.tap(find.text(ja.fishManager));
     await tester.pumpAndSettle();
     expect(find.text(ja.glasscatfish), findsOneWidget);
     expect(find.text(ja.free), findsNWidgets(3));

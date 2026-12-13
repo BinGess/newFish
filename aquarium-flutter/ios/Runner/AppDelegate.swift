@@ -50,7 +50,7 @@ import UIKit
             return
           }
           if let code = values["language"] as? String {
-            guard ["zh", "en", "ja"].contains(code) else {
+            guard ["zh", "en", "ja", "ar"].contains(code) else {
               result(FlutterError(code: "INVALID_LANGUAGE", message: "Unsupported language", details: nil))
               return
             }

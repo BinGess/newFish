@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { midline, bodyAngles, spineWeights, SPINE_STATIONS, SwimKinematics, BODY_COUNT } from './swim-kinematics.js';
+import { midline, bodyAngles, spineWeights, SPINE_STATIONS, SwimKinematics, BODY_COUNT, softAngle } from './swim-kinematics.js';
 import { swimSpecies } from './swim-species.js';
 import { SwimMotion } from './swim-motion.js';
 import { TankPhysics, fishContact } from './tank-physics.js';
@@ -96,6 +96,42 @@ test('released tail retains a continuous elastic motion and settles during a lon
     assert.ok(rateBefore.some(r => Math.abs(r) > .001));
     for (let i = 0; i < 600; i++) rig.update(1 / 120, 0, .24, .82, 0, 0, []);
     assert.ok(rig.angles.every(a => Math.abs(a) < .0001), `${species}: settles in flow`);
+  }
+});
+
+test('tail attachment carries turns without a hinge while the free tip remains elastic', () => {
+  for (const species of ['ryukin', 'vermilion', 'ink', 'angelfish', 'neon', 'koi', 'glasscatfish', 'discus']) {
+    const config = swimSpecies(species), rig = new SwimKinematics(0, config);
+    let maximumJoin = 0, elasticLag = 0;
+    for (let i = 0; i < 120 * 20; i++) {
+      const t = i / 120, yaw = .7 * Math.sin(t * .7);
+      const turn = Array.from({ length: BODY_COUNT }, (_, j) =>
+        .52 * Math.sin(t * .7) * (j / (BODY_COUNT - 1)) ** 2);
+      const pose = rig.update(1 / 120, yaw, .24, .82,
+        t * config.baseBeat, .85 * config.undulation, turn);
+      if (i < 240) continue;
+      maximumJoin = Math.max(maximumJoin, Math.abs(pose[BODY_COUNT] - pose[BODY_COUNT - 1]));
+      elasticLag = Math.max(elasticLag, Math.abs(rig.rates.at(-1)));
+    }
+    assert.ok(maximumJoin < (species === 'neon' ? .08 : .055),
+      `${species}: tail attachment angle gap ${maximumJoin}`);
+    assert.ok(elasticLag > .1, `${species}: free edge must keep moving independently`);
+  }
+});
+
+test('strong bends encounter smooth resistance instead of a flat angular stop', () => {
+  const h = 1e-5;
+  for (const [start, limit] of [[.38, .52], [.60, .78], [.70, .95], [.82, 1.05]]) {
+    for (const sign of [-1, 1]) {
+      const at = softAngle(sign * start, start, limit);
+      const left = (at - softAngle(sign * start - h, start, limit)) / h;
+      const right = (softAngle(sign * start + h, start, limit) - at) / h;
+      assert.ok(Math.abs(left - right) < 1e-6, 'no velocity kink at tissue resistance');
+      const slope = (softAngle(sign * limit + h, start, limit)
+        - softAngle(sign * limit - h, start, limit)) / (2 * h);
+      assert.ok(slope > .1 && slope < 1, 'joint continues moving through strong bends');
+      assert.ok(Math.abs(softAngle(sign * limit * 3, start, limit)) <= limit);
+    }
   }
 });
 

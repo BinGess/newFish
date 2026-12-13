@@ -1,0 +1,201 @@
+--- src/environment.js
++++ src/environment.js
+@@ -5,6 +5,21 @@
+ import { gardenCurrentGLSL } from './garden-current.js';
+ import { createZenScenery, updateZenView } from './zen-scenery.js';
+ import { createReefScenery, updateReefView } from './reef-scenery.js';
++import { setSceneLighting } from './garden-realism.js';
++
++const viewTank = new THREE.Box3();
++
++function photoBackdropDepth(camera, walls) {
++  // Include the longest tail and fins extending past the body collision bounds.
++  const finMargin = 3;
++  viewTank.min.set(-walls.x - finMargin, walls.bottom - finMargin, walls.back - finMargin);
++  viewTank.max.set(walls.x + finMargin, walls.top + finMargin, walls.front + finMargin);
++  camera.updateWorldMatrix(true, false);
++  viewTank.applyMatrix4(camera.matrixWorldInverse);
++  // The strongest photo relief and its vegetation sit up to 3.28 units in
++  // front of this depth. Keep even those pixels behind the entire swim volume.
++  return Math.max(22, -viewTank.min.z + 3.5);
++}
+ 
+ function random(seed) {
+   return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+@@ -16,6 +31,7 @@
+     this.random = random(42);
+     this.time = { value: 0 };
+     this.daylight = { value: 1 };
++    this.fishBeam = { value: new THREE.Vector3() };
+     this.group = new THREE.Group();
+     scene.add(this.group);
+     scene.background = new THREE.Color('#466753');
+@@ -68,6 +84,7 @@
+     }
+     for (const [key, group] of this.sceneries) group.visible = key === id;
+     this.scenery = id;
++    setSceneLighting(this.sun, this.fishBeam, id);
+     for (const [key, color] of Object.entries(SCENERY_LIGHT[id])) {
+       (this.palette[key] ??= new THREE.Color()).set(color);
+     }
+@@ -85,7 +102,9 @@
+     return true;
+   }
+ 
+-  updateView(camera, yaw, pitch, zoom, canvas) {
++  updateView(camera, yaw, pitch, zoom, canvas, walls) {
++    const depth = photoBackdropDepth(camera, walls);
++    for (const decor of this.sceneries.values()) if (decor.userData.opticalUniforms) decor.userData.opticalUniforms.uDepth.value = depth;
+     updateGardenView(this.decor, camera, yaw, pitch, zoom);
+     const zen = this.sceneries.get('zen');
+     if (zen) updateZenView(zen, camera, yaw, pitch, zoom, canvas);
+@@ -226,7 +245,6 @@
+     this.ambient.intensity = THREE.MathUtils.lerp(.48, photographic ? .95 : 1.35, dayAmount);
+     this.ambient.groundColor.copy(this.nightGround).lerp(this.palette.ground, dayAmount);
+     this.sun.intensity = THREE.MathUtils.lerp(.76, photographic ? 3.1 : 2.35, dayAmount);
+-    this.sun.position.set(photographic ? -.8 : -3, 8, photographic ? -1 : 3);
+     this.sun.color.copy(this.moonColor).lerp(this.palette.sun, dayAmount);
+     this.rim.intensity = THREE.MathUtils.lerp(.7, photographic ? 1.35 : 1.1, dayAmount);
+     this.fill.intensity = THREE.MathUtils.lerp(6, photographic ? 5 : 9, dayAmount);
+--- src/aquarium.js
++++ src/aquarium.js
+@@ -7,6 +7,7 @@
+ import { aquariumViewport } from './adaptive-viewport.js';
+ import { FishRoster, tankCapacity } from './fish-roster.js';
+ import { PreparedFishPool } from './prepared-fish-pool.js';
++import { addFishLighting } from './garden-realism.js';
+ 
+ export class Aquarium {
+   constructor(container, { onReady, onError, onCountChange, onFeed, onSaveError, canUseFish, paused = false }) {
+@@ -62,7 +63,7 @@
+     this.roster = new FishRoster(AQUARIUM_PRESETS.map(p => p.id), onSaveError);
+     this.syncResidents(canUseFish);
+     this.fishPool = new PreparedFishPool({
+-      create: id => createAquariumFish(
++      create: id => this.createFish(
+         AQUARIUM_PRESETS.find(p => p.id === id),
+         new THREE.Vector3(0, .8, .3), Math.random() * Math.PI * 2),
+       warm: fish => this.warmFish(fish),
+@@ -136,7 +137,7 @@
+       this.cameraFocus.z + Math.cos(this.yaw) * lensDistance,
+     );
+     this.camera.lookAt(this.cameraFocus);
+-    this.environment.updateView(this.camera, this.yaw, this.pitch, this.closeAmount, this.renderer.domElement);
++    this.environment.updateView(this.camera, this.yaw, this.pitch, this.closeAmount, this.renderer.domElement, tankWalls(this.bounds));
+   }
+ 
+   bindInput() {
+@@ -174,11 +175,17 @@
+     canvas.addEventListener('pointercancel', this.onPointerCancel);
+   }
+ 
++  createFish(preset, position, phase) {
++    const fish = createAquariumFish(preset, position, phase);
++    if (this.environment) addFishLighting(fish, this.environment.fishBeam, this.environment.daylight);
++    return fish;
++  }
++
+   addFish(presetId, position, phase, residentId) {
+     if (this.disposed || this.fish.length >= tankCapacity ||
+         (residentId == null && this.roster.members.length >= tankCapacity)) return false;
+     const preset = AQUARIUM_PRESETS.find((entry) => entry.id === presetId) || AQUARIUM_PRESETS[0];
+-    const fish = (!position && phase == null && this.fishPool?.take(preset.id)) || createAquariumFish(
++    const fish = (!position && phase == null && this.fishPool?.take(preset.id)) || this.createFish(
+       preset,
+       position || new THREE.Vector3(0, .8, .3),
+       phase ?? Math.random() * Math.PI * 2,
+--- src/fish.js
++++ src/fish.js
+@@ -178,8 +178,12 @@
+       }
+       float underside=1.-smoothstep(-.48,-.18,p.y);
+       bodyColor=mix(bodyColor,bodyColor*vec3(1.035,1.01,.97),underside*.30);
+-      float eyeSocket=exp(-pow((p.x-.655)*19.,2.)-pow((p.y-.11)*21.,2.));
+-      bodyColor *= 1.-eyeSocket*.10;
++      vec2 eyeOffset=(p.xy-vec2(.655,.11))*vec2(19.,21.);
++      vec2 mouthOffset=(p.xy-vec2(.843,-.079))*vec2(32.,39.);
++      float eyeSocket=exp(-dot(eyeOffset,eyeOffset));
++      float mouthCrease=exp(-dot(mouthOffset,mouthOffset));
++      bodyColor *= 1.-eyeSocket*(uPattern<.5 ? .18 : .10)
++        -mouthCrease*(uPattern<.5 ? .14 : 0.);
+       diffuseColor.rgb *= bodyColor;
+     `).replace('#include <roughnessmap_fragment>', `
+       #include <roughnessmap_fragment>
+@@ -212,7 +216,7 @@
+       }
+     `);
+   };
+-  material.customProgramCacheKey = () => `goldfish-body-v10-${preset.pattern}-${scales}`;
++  material.customProgramCacheKey = () => `goldfish-body-v11-${preset.pattern}-${scales}`;
+   return material;
+ }
+ 
+@@ -392,7 +396,8 @@
+         float fold=sin(vFinUv.y*18.849556+vFinUv.x*2.1);
+         float pearl=.94+.035*fold+filteredDetailNoise(vec3(vFinUv*180.,3.))*.025;
+         diffuseColor.rgb=mix(diffuseColor.rgb,uPale*(pearl+ray*.025+branches*.015),silk*.72);
+-        float foldedTissue=.52+.10*pow(fold,2.)+ray*.035+branches*.025;
++        float thinEdge=smoothstep(.38,.98,vFinUv.x);
++        float foldedTissue=mix(.57,.33,thinEdge)+.09*fold*fold+ray*.068+branches*.034;
+         float edgeFade=1.-smoothstep(.987,1.,vFinUv.x)*.36;
+         diffuseColor.a=mix(diffuseColor.a,foldedTissue*edgeFade,silk);
+       }
+@@ -406,12 +411,12 @@
+       #include <lights_fragment_end>
+       if(uPattern<.5) {
+         float silkScatter=pow(1.-abs(dot(normal,geometryViewDir)),1.5);
+-        reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.13+.23*silkScatter)
++        reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.055+.15*silkScatter)
+           *smoothstep(.20,.55,vFinUv.x);
+       }
+     `);
+   };
+-  material.customProgramCacheKey = () => `goldfish-fin-v14-${preset.pattern}-${kind}-${side}`;
++  material.customProgramCacheKey = () => `goldfish-fin-v15-${preset.pattern}-${kind}-${side}`;
+   return material;
+ }
+ 
+--- src/scenery.test.mjs
++++ src/scenery.test.mjs
+@@ -4,6 +4,7 @@
+ import { AquariumEnvironment } from './environment.js';
+ import { createScenery } from './scenery.js';
+ import { Aquarium } from './aquarium.js';
++import { tankWalls } from './tank-physics.js';
+ 
+ test('new scenery keeps all tall geometry behind the swimming corridor', () => {
+   for (const id of ['zen', 'reef']) {
+@@ -66,3 +67,33 @@
+   assert.equal(tank.setScenery('invalid'), false);
+   assert.equal(tank.optics.scenery, 'garden');
+ });
++
++test('photographic rocks and plants stay behind fish at front, side and close viewpoints', () => {
++  const environment = new AquariumEnvironment(new THREE.Scene());
++  const camera = new THREE.PerspectiveCamera(39, 1, .1, 100);
++  const canvas = { height: 800, clientHeight: 800 };
++  for (const id of ['zen', 'reef', 'garden']) environment.setScenery(id);
++  for (const [aspect, halfWidth, distance] of [[.46, 2.2, 14.8], [1.6, 7, 12.5]]) {
++    const walls = tankWalls({ x: halfWidth });
++    camera.aspect = aspect;
++    for (const [yaw, pitch, zoom] of [[0, .035, 0], [-.53, .16, 0], [.53, -.035, 0], [.35, .1, .5], [0, .035, 1]]) {
++      const focus = new THREE.Vector3(-halfWidth * zoom, .9 + zoom, -zoom);
++      const radius = THREE.MathUtils.lerp(distance, aspect < .85 ? 8.4 : 6.8, zoom);
++      camera.position.copy(focus).add(new THREE.Vector3(Math.sin(yaw) * radius,
++        .25 + Math.sin(pitch) * radius, Math.cos(yaw) * radius));
++      camera.lookAt(focus);
++      environment.updateView(camera, yaw, pitch, zoom, canvas, walls);
++      for (const [id, decor] of environment.sceneries) {
++        const nearestBackdrop = decor.userData.opticalUniforms.uDepth.value - 3.28;
++        for (const x of [-walls.x - 3, walls.x + 3]) {
++          for (const y of [walls.bottom - 3, walls.top + 3]) {
++            for (const z of [walls.back - 3, walls.front + 3]) {
++              const fishDepth = -camera.worldToLocal(new THREE.Vector3(x, y, z)).z;
++              assert.ok(nearestBackdrop > fishDepth, `${id}, aspect ${aspect}, yaw ${yaw}, zoom ${zoom}`);
++            }
++          }
++        }
++      }
++    }
++  }
++});

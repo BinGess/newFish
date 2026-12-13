@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -145,48 +144,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     MaterialPageRoute<void>(
                       builder: (_) => AboutPage(
                         information: snapshot.data!,
-                        purchases: widget.purchases,
                       ),
                     ),
                   )
                 : null,
           ),
         ),
-      ),
-      AnimatedBuilder(
-        animation: widget.purchases.easterEgg,
-        builder: (context, _) {
-          final egg = widget.purchases.easterEgg;
-          if (!egg.revealed) return const SizedBox.shrink();
-          return Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: _Card(
-              child: SwitchListTile.adaptive(
-                key: const ValueKey('easter-egg-switch'),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                title: Text(context.strings.easterEgg),
-                subtitle: Text(
-                  egg.saving ? context.strings.saving : context.strings.easterEggDescription,
-                ),
-                value: egg.enabled,
-                onChanged: egg.saving
-                    ? null
-                    : (value) async {
-                        HapticFeedback.selectionClick();
-                        final saved = await egg.setEnabled(value);
-                        if (!saved && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(context.strings.easterEggSaveFailed)),
-                          );
-                        }
-                      },
-              ),
-            ),
-          );
-        },
       ),
     ],
   );
@@ -392,51 +355,9 @@ class _PictureSettingsPageState extends State<PictureSettingsPage> {
   );
 }
 
-class AboutPage extends StatefulWidget {
-  const AboutPage({
-    super.key,
-    required this.information,
-    required this.purchases,
-  });
+class AboutPage extends StatelessWidget {
+  const AboutPage({super.key, required this.information});
   final AppInformation information;
-  final PurchaseController purchases;
-
-  @override
-  State<AboutPage> createState() => _AboutPageState();
-}
-
-class _AboutPageState extends State<AboutPage> {
-  AppInformation get information => widget.information;
-  Timer? _tapReset;
-  int _logoTaps = 0;
-
-  void _tapLogo() {
-    _tapReset?.cancel();
-    _logoTaps++;
-    if (_logoTaps < 3) {
-      _tapReset = Timer(const Duration(seconds: 1), () => _logoTaps = 0);
-      return;
-    }
-    _logoTaps = 0;
-    unawaited(_reveal());
-  }
-
-  Future<void> _reveal() async {
-    final saved = await widget.purchases.easterEgg.reveal();
-    if (!mounted) return;
-    HapticFeedback.lightImpact();
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(content: Text(saved ? context.strings.easterEggFound : context.strings.easterEggRevealFailed)),
-    );
-  }
-
-  @override
-  void dispose() {
-    _tapReset?.cancel();
-    super.dispose();
-  }
 
   Future<void> _copyEmail(BuildContext context) async {
     try {
@@ -466,21 +387,15 @@ class _AboutPageState extends State<AboutPage> {
             Semantics(
               label: context.strings.appLogo(information.name),
               image: true,
-              button: true,
-              onTap: _tapLogo,
               child: ExcludeSemantics(
-                child: Material(
+                child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
+                  child: Image.asset(
+                    'assets/brand/app-logo.png',
                     key: const ValueKey('about-logo'),
-                    onTap: _tapLogo,
-                    child: Ink.image(
-                      image: const AssetImage('assets/brand/app-logo.png'),
-                      width: 112,
-                      height: 112,
-                      fit: BoxFit.cover,
-                    ),
+                    width: 112,
+                    height: 112,
+                    fit: BoxFit.cover,
                   ),
                 ),
               ),
@@ -666,7 +581,7 @@ class _NavigationRow extends StatelessWidget {
     leading: ExcludeSemantics(child: Icon(icon, color: AquariumTheme.gold)),
     title: Text(title),
     subtitle: Text(subtitle),
-    trailing: const ExcludeSemantics(child: Icon(Icons.chevron_right)),
+    trailing: ExcludeSemantics(child: Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left : Icons.chevron_right)),
     onTap: onTap,
   );
 }

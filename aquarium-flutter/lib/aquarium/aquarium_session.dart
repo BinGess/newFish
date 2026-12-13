@@ -7,11 +7,12 @@ import '../l10n/app_notice.dart';
 
 enum AquariumView { front, side, close }
 
-enum AquariumScenery { garden, zen, reef }
+enum AquariumScenery { garden, zen, reef, redSea, oasis }
 
 enum RenderQuality { smooth, balanced, detailed }
 
 typedef AquariumCommand = Future<void> Function(Map<String, Object?> command);
+typedef TankFish = ({int id, String species});
 
 /// Native preferences survive suspension; the renderer acknowledges every action.
 class AquariumSession extends ChangeNotifier {
@@ -29,14 +30,14 @@ class AquariumSession extends ChangeNotifier {
     if (!canUseScenery(_preferredScenery)) {
       _preferredScenery = AquariumScenery.garden;
     }
-    return _enqueue(
-      'access',
-      purchases?.rendererAccess ??
-          {
-            'fish': PurchaseCatalog.freeFish.toList(),
-            'scenery': PurchaseCatalog.freeScenery.toList(),
-          },
-    );
+    return _enqueue('access', {
+      ...?purchases?.rendererAccess,
+      if (purchases == null) ...{
+        'fish': PurchaseCatalog.freeFish.toList(),
+        'scenery': PurchaseCatalog.freeScenery.toList(),
+      },
+      'verified': purchases?.initialized ?? true,
+    });
   }
 
   bool ready = false;
@@ -45,6 +46,7 @@ class AquariumSession extends ChangeNotifier {
   bool feeding = false;
   bool sound = false;
   int count = 0;
+  List<TankFish> residents = const [];
   AppNotice? error;
   AppNotice? notice;
   int noticeId = 0;
@@ -80,7 +82,17 @@ class AquariumSession extends ChangeNotifier {
     final type = decoded['type'];
     if (type == 'ready' || type == 'state') {
       ready = decoded['ready'] == true;
-      if (decoded['count'] is num) {
+      if (decoded['residents'] case final List entries) {
+        residents = List.unmodifiable([
+          for (final entry in entries)
+            if (entry case {
+              'id': final int id,
+              'species': final String species,
+            })
+              (id: id, species: species),
+        ]);
+        count = residents.length;
+      } else if (decoded['count'] is num) {
         count = (decoded['count'] as num).toInt().clamp(0, 6);
       }
       paused = decoded['paused'] == true;
@@ -192,6 +204,7 @@ class AquariumSession extends ChangeNotifier {
   }
 
   Future<void> prepareFish(String preset) => _enqueue('prepareFish', preset);
+  Future<void> removeFish(int id) => _enqueue('removeFish', id);
 
   Future<void> setFeeding(bool value) {
     if (value) _userPaused = false;
@@ -221,6 +234,7 @@ class AquariumSession extends ChangeNotifier {
     ready = false;
     error = null;
     count = 0;
+    residents = const [];
     notifyListeners();
   }
 

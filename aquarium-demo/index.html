@@ -73,7 +73,7 @@
           <div class="action-dock" aria-label="鱼缸操作">
             <button id="feed" class="feed-action"><span class="dock-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span><span>投喂</span></button>
             <span class="dock-divider"></span>
-            <button id="add-fish"><span class="dock-icon"><i data-lucide="fish-symbol" aria-hidden="true"></i><span class="plus-mark">+</span></span><span>添一尾</span></button>
+            <button id="add-fish" aria-haspopup="dialog"><span class="dock-icon"><i data-lucide="fish-symbol" aria-hidden="true"></i></span><span>管鱼儿</span></button>
             <span class="dock-divider"></span>
             <button id="change-scenery" aria-haspopup="dialog"><span class="dock-icon"><i data-lucide="waves" aria-hidden="true"></i></span><span>换场景</span></button>
             <span class="dock-divider"></span>
@@ -136,13 +136,28 @@
           <div class="collection-footer"><span id="scenery-selection-note" role="status" aria-live="polite">确认后更换鱼缸场景</span><button id="confirm-scenery" class="primary-button">使用此场景</button></div>
         </dialog>
         <dialog id="fish-dialog" aria-labelledby="fish-dialog-title">
-          <div class="dialog-top"><span class="eyebrow">A NEW LITTLE FRIEND</span><button class="circle-button" id="close-dialog" aria-label="关闭选择鱼儿"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <div class="dialog-top"><span class="eyebrow">MY AQUARIUM</span><button class="circle-button" id="close-dialog" aria-label="关闭鱼儿管理"><i data-lucide="x" aria-hidden="true"></i></button></div>
           <div class="collection-scroll">
             <h2 id="fish-dialog-title">遇见，下一尾欢喜。</h2>
-            <p class="dialog-description">前三种鱼免费，其他鱼种可在 iOS 应用内永久解锁。</p>
-            <div class="fish-choices" id="fish-choices"></div>
+            <div class="fish-modes" role="group" aria-label="鱼儿管理">
+              <button id="mode-add" aria-pressed="true">添一尾</button>
+              <button id="mode-manage" aria-pressed="false">缸中鱼儿</button>
+            </div>
+            <div id="catalog-pane">
+              <p class="dialog-description">前三种鱼免费，其他鱼种可在 iOS 应用内永久解锁。</p>
+              <div class="fish-choices" id="fish-choices"></div>
+            </div>
+            <div id="resident-list" hidden></div>
           </div>
           <div class="collection-footer"><span id="fish-selection-note" role="status" aria-live="polite">这个小天地，最多住下 6 尾鱼</span><button id="confirm-fish" class="primary-button">添入鱼缸</button></div>
+        </dialog>
+        <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-hint">
+          <h2 id="remove-title"></h2>
+          <p id="remove-hint" class="dialog-description">只移出这一尾。以后还可以把这个鱼种重新添入鱼缸。</p>
+          <div class="fish-modes">
+            <button id="cancel-remove" autofocus>取消</button>
+            <button id="confirm-remove">移出鱼缸</button>
+          </div>
         </dialog>
       </main>
 

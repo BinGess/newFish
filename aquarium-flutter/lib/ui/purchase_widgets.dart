@@ -8,7 +8,6 @@ import '../l10n/locale_controller.dart';
 String accessLabel(AppLocalizations l, PurchaseController purchases, String? product) {
   if (product == null) return l.free;
   if (purchases.owns(product)) return l.unlocked;
-  if (purchases.canUseProduct(product)) return l.easterEggAccess;
   if (purchases.pending(product)) return l.pendingApproval;
   return l.purchaseRequired;
 }
@@ -34,10 +33,7 @@ class PurchaseAction extends StatelessWidget {
     final unlocked = purchases.canUseProduct(id);
     String label;
     VoidCallback? action;
-    if (unlocked && purchases.easterEgg.enabled) {
-      label = useLabel;
-      action = onUse;
-    } else if (purchases.processing) {
+    if (purchases.processing) {
       label = context.strings.confirmingPurchase;
     } else if (unlocked || id == null) {
       label = useLabel;
@@ -77,9 +73,7 @@ class PurchaseHelp extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        purchases.easterEgg.enabled
-            ? context.strings.easterEggHelp
-            : context.strings.purchaseHelp,
+        context.strings.purchaseHelp,
         style: const TextStyle(
           color: AquariumTheme.muted,
           fontSize: 12,

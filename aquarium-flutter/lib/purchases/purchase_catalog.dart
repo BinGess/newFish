@@ -1,6 +1,6 @@
 /// Stable identifiers: changing the order of the collection never changes access.
 abstract final class PurchaseCatalog {
-  static const freeFish = {'ryukin', 'vermilion', 'ink'};
+  static const freeFish = {'ryukin', 'vermilion', 'ink', 'butterfly', 'anthias'};
   static const paidFish = {
     'angelfish',
     'neon',
@@ -8,7 +8,7 @@ abstract final class PurchaseCatalog {
     'glasscatfish',
     'discus',
   };
-  static const freeScenery = {'garden'};
+  static const freeScenery = {'garden', 'redSea', 'oasis'};
   static const paidScenery = {'zen', 'reef'};
 
   static String? fishProduct(String id) {

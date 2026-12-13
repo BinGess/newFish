@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { noiseGLSL } from './graphics.js';
 import { SwimMotion } from './swim-motion.js';
 import { tailGeometry, tailGLSL } from './tail-fin.js';
+import { tailCollisionProfile } from './tail-collision.js';
 import { FishRig } from './fish-rig.js';
 import { swimSpecies } from './swim-species.js';
 import { FACE, bodyGeometry, ryukinScaleGeometry, surfaceAtHeight, surfaceNormalAtHeight, gillGeometry, gillEdge, finGeometry, finRoot, finBodyAttributes } from './fish-anatomy.js';
@@ -298,20 +299,23 @@ function finMaterial(preset, uniforms, kind, side = 1) {
       varying vec3 vFinBodyPosition;
       varying vec2 vFinBodyUv;
       ${tailGLSL}
-      float pectoralSweep() {
-        float turning=clamp(uTurnBend/.45,-1.,1.);
+      float pectoralSweep(vec2 finUv) {
+        float turning=clamp(uTurnBend/.68,-1.,1.);
         float inside=turning*uSide;
-        // The inner fin opens to steer; the outer fin keeps a longer stroke.
-        return sin(uPectoralPhase+uSide*1.570796+inside*.22)
-          *(.055+.20*uPectoralActivity-inside*.035)
-          -clamp(uFinSpread-1.,0.,1.6)*.11-inside*.16;
+        // Chordwise feathering: the leading ray pulls first while trailing membrane cups behind.
+        // Inner pectoral flares open as a pivot anchor; outer pectoral sweeps a deeper driving arc.
+        float feather=finUv.y*.75+finUv.x*1.02;
+        float scull=uPectoralPhase+uSide*1.570796+inside*.42-feather;
+        float amp=(.090+.30*uPectoralActivity)*(1.-inside*.28);
+        return sin(scull)*amp
+          -clamp(uFinSpread-1.,0.,1.6)*.15-max(0.,inside)*.28-inside*.09;
       }
     `).replace('#include <beginnormal_vertex>', `
       #include <beginnormal_vertex>
       if(uFinKind<.5) {
         objectNormal=tailNormal(uv);
       } else if(uFinKind>1.5 && uFinKind<2.5) {
-        float sweep=pectoralSweep()*smoothstep(.04,.32,uv.x);
+        float sweep=pectoralSweep(uv)*smoothstep(.04,.32,uv.x);
         objectNormal=vec3(cos(sweep)*objectNormal.x-sin(sweep)*objectNormal.z*uSide,
           objectNormal.y,sin(sweep)*objectNormal.x*uSide+cos(sweep)*objectNormal.z);
       }
@@ -326,18 +330,22 @@ function finMaterial(preset, uniforms, kind, side = 1) {
       if(uFinKind<0.5) {
         transformed=tailPosition(uv);
       } else if(uFinKind<1.5) {
-        transformed.z += sin(uSwimTime+position.x*2.7-r*.8)*r*.023*uStroke*rootFlex;
-        transformed.z += sin(uFinPhase-r*2.5+uv.y*.7)*r*r*.020*uFinFlow;
+        transformed.z += sin(uSwimTime+position.x*2.9-r*1.25)*r*.044*uStroke*rootFlex;
+        transformed.z += sin(uFinPhase-r*2.7+uv.y*1.1)*r*r*.036*(.35+uFinFlow);
+        transformed.z -= uTurnBend*r*r*.075*rootFlex;
+        transformed.y += (clamp(uFinSpread-1.,0.,1.5)*.024-uFinFlow*.014)*r*rootFlex;
       } else if(uFinKind<2.5) {
         vec3 pivot=uFinRoot;
         vec3 paddle=position-pivot;
-        // Open the chest fins gently while braking; the root stays attached.
-        float sweep=pectoralSweep()*rootFlex;
+        // Feathered 3D rowing and asymmetric inner-fin pivot flare; root stays pinned.
+        float sweep=pectoralSweep(uv)*rootFlex;
         transformed.x=pivot.x+cos(sweep)*paddle.x-sin(sweep)*paddle.z*uSide;
         transformed.z=pivot.z+sin(sweep)*paddle.x*uSide+cos(sweep)*paddle.z;
-        transformed.y += sin(uPectoralPhase+uSide*1.570796-uv.x)*r*.032*rootFlex*uPectoralActivity;
+        transformed.y += sin(uPectoralPhase+uSide*1.570796-uv.x*1.2-uv.y*.65)*r*.052*rootFlex*uPectoralActivity;
       } else {
-        transformed.z += sin(uFinPhase-r*2.1+uSide*.4)*r*.030*rootFlex*(.35+uFinFlow);
+        transformed.z += sin(uFinPhase-r*2.4+uv.y*.8+uSide*.45)*r*.048*rootFlex*(.38+uFinFlow);
+        transformed.z -= uTurnBend*r*r*.055*rootFlex;
+        transformed.z += uSide*clamp(uFinSpread-1.,0.,1.5)*r*.026*rootFlex;
       }
     `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
@@ -466,22 +474,25 @@ export class Goldfish {
 
     // Close the body's open end behind the paired fin roots, including rear views.
     const peduncleGeometry = new THREE.SphereGeometry(1, 24, 16);
-    peduncleGeometry.scale(.032, .045, .047);
-    peduncleGeometry.translate(-.931, -.015, 0);
+    peduncleGeometry.scale(.034, .040 * preset.bodyHeight, .047 * preset.bodyWidth);
+    peduncleGeometry.translate(-.94, -.016, 0);
     const peduncleMaterial = new THREE.MeshPhysicalMaterial({
       color: preset.pattern === 2 ? preset.pale : preset.orange,
       roughness: .44, metalness: .04, specularIntensity: .55,
     });
     this.group.add(this.rig.skin(peduncleGeometry, peduncleMaterial));
 
+    const tailGeometries = [];
     for (const side of [-1, 1]) {
       const tail = this.rig.skin(
         finBodyAttributes(tailGeometry(preset.tailLength, side, preset.id === 'ryukin' ? 1 : 0), preset, 0, side),
         finMaterial(preset, this.uniforms, 0, side),
       );
+      tailGeometries.push(tail.geometry);
       this.group.add(tail);
       this.fins.push(tail);
     }
+    this.motion.tailCollision = tailCollisionProfile(tailGeometries);
     this.group.add(makeFin(this.rig, preset, this.uniforms, 1, 1));
     for (const side of [-1, 1]) {
       const pectoral = makeFin(this.rig, preset, this.uniforms, 2, side);
@@ -574,7 +585,7 @@ export class Goldfish {
     this.uniforms.pectoralActivity.value = pose.pectoralActivity;
     this.uniforms.finPhase.value = pose.finPhase;
     this.uniforms.finFlow.value = pose.finFlow;
-    this.rig.update(pose.phase, pose.stroke, pose.turnBend, null, pose.poseAngles);
+    this.rig.update(pose.phase, pose.stroke, pose.turnBend, null, pose.poseAngles, pose.pitchBend);
     const breath = .5 + .5 * pose.breath;
     this.oralSurface.morphTargetInfluences[0] = Math.min(1, breath * breath * .75 + pose.bite * .65);
     this.uniforms.breath.value = pose.breath;

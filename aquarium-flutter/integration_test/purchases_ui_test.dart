@@ -33,7 +33,7 @@ void main() {
     expect(session.count, 3);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('添一尾'));
+    await tester.tap(find.text('管鱼儿'));
     await tester.pumpAndSettle();
     expect(find.text('免费'), findsNWidgets(3));
     expect(find.text('需购买'), findsNWidgets(5));
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(session.count, 3);
 
-    await tester.tap(find.text('添一尾'));
+    await tester.tap(find.text('管鱼儿'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('墨金'));
     await tester.pump();

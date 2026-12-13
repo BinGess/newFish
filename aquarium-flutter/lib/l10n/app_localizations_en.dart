@@ -44,7 +44,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageFallback =>
-      'Supports 中文, English and 日本語. Other system languages use English.';
+      'Supports 中文, English, 日本語 and العربية. Other system languages use English.';
 
   @override
   String get languageSaveFailed =>
@@ -111,11 +111,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchasesDescription =>
-      'Planted Garden, Ryukin, Vermilion and Ink Gold are free. Other fish and scenes are available as individual permanent purchases.';
+      'The collection includes free fish and scenes. Other items are available as individual permanent purchases.';
 
   @override
   String get purchaseInstructions =>
-      'Browse content and current prices in “Add fish” or “Scene”. Purchases are confirmed by the App Store, with no subscription or automatic renewal. Use the same Apple Account to restore purchases after reinstalling or changing devices.';
+      'Browse content and current prices in “My fish” or “Scene”. Purchases are confirmed by the App Store, with no subscription or automatic renewal. Use the same Apple Account to restore purchases after reinstalling or changing devices.';
 
   @override
   String get fishSpecies => 'Fish';
@@ -171,29 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeSelection => 'Close selection';
 
   @override
-  String get easterEgg => 'Easter egg · Use everything';
-
-  @override
-  String get easterEggDescription =>
-      'Enable to use all fish and scenes without purchasing. Disable to return to your purchased access.';
-
-  @override
-  String get easterEggSaveFailed =>
-      'Could not save the easter egg setting. Please try again.';
-
-  @override
-  String get easterEggFound =>
-      'Easter egg found! Enable “Use everything” in Settings.';
-
-  @override
-  String get easterEggRevealFailed =>
-      'Could not save the easter egg. Please try again.';
-
-  @override
-  String get easterEggHelp =>
-      'The easter egg is on. All fish and scenes are available without purchasing.';
-
-  @override
   String get purchaseHelp =>
       'Buy once, unlock permanently. Add purchased fish again without paying per fish.';
 
@@ -202,9 +179,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlocked => 'Unlocked';
-
-  @override
-  String get easterEggAccess => 'Easter egg';
 
   @override
   String get pendingApproval => 'Pending';
@@ -409,6 +383,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFish => 'Add fish';
 
   @override
+  String get fishManager => 'My fish';
+
+  @override
+  String get myTank => 'In the tank';
+
+  @override
+  String get emptyTank =>
+      'Your tank is empty. Choose “Add fish” to welcome a new resident.';
+
+  @override
+  String removeNamed(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get removeHint =>
+      'Only this fish will leave the tank. You can add this species again anytime.';
+
+  @override
+  String get removeAction => 'Remove fish';
+
+  @override
+  String get rosterSaveFailed =>
+      'This change took effect but could not be saved on this device.';
+
+  @override
   String get changeScenery => 'Scene';
 
   @override
@@ -521,4 +521,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get restoreFailed =>
       'Restore incomplete. Check your connection and Apple Account, then try again.';
+
+  @override
+  String get redSea => 'Red Sea Coral';
+
+  @override
+  String get redSeaDescription =>
+      'Rose coral fans and turquoise water over pale sand';
+
+  @override
+  String get oasis => 'Desert Oasis';
+
+  @override
+  String get oasisDescription =>
+      'Warm sandstone terraces and a quiet emerald pool';
+
+  @override
+  String get butterfly => 'Red Sea Butterflyfish';
+
+  @override
+  String get butterflyDescription =>
+      'A stylized golden butterflyfish with dark diagonal bands';
+
+  @override
+  String get anthias => 'Lyretail Anthias';
+
+  @override
+  String get anthiasDescription =>
+      'A stylized orange reef fish with a violet shimmer';
 }

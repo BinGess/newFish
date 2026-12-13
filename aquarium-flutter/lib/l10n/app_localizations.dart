@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_zh.dart';
@@ -95,6 +96,7 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
     Locale('en'),
     Locale('ja'),
     Locale('zh'),
@@ -163,7 +165,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageFallback.
   ///
   /// In zh, this message translates to:
-  /// **'支持中文、English 和日本語。其他系统语言默认使用 English。'**
+  /// **'支持中文、English、日本語和 العربية，其他系统语言使用英语。'**
   String get languageFallback;
 
   /// No description provided for @languageSaveFailed.
@@ -277,13 +279,13 @@ abstract class AppLocalizations {
   /// No description provided for @purchasesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'水草庭院与琉金、朱砂、墨金免费。其他鱼种与场景可分别购买，永久解锁。'**
+  /// **'部分鱼类和场景免费开放，其余内容可单独购买并永久解锁。'**
   String get purchasesDescription;
 
   /// No description provided for @purchaseInstructions.
   ///
   /// In zh, this message translates to:
-  /// **'在「添一尾」或「换场景」中查看喜欢的内容和当前价格。购买由 App Store 确认，无订阅、无自动续费。更换设备或重新安装后，使用相同 Apple 账户恢复购买。'**
+  /// **'在「管鱼儿」或「换场景」中查看喜欢的内容和当前价格。购买由 App Store 确认，无订阅、无自动续费。更换设备或重新安装后，使用相同 Apple 账户恢复购买。'**
   String get purchaseInstructions;
 
   /// No description provided for @fishSpecies.
@@ -382,42 +384,6 @@ abstract class AppLocalizations {
   /// **'关闭选择'**
   String get closeSelection;
 
-  /// No description provided for @easterEgg.
-  ///
-  /// In zh, this message translates to:
-  /// **'彩蛋 · 全部可用'**
-  String get easterEgg;
-
-  /// No description provided for @easterEggDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'开启后，无需购买即可使用所有鱼种和场景。关闭后恢复购买状态。'**
-  String get easterEggDescription;
-
-  /// No description provided for @easterEggSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'彩蛋设置未能保存，请再试一次'**
-  String get easterEggSaveFailed;
-
-  /// No description provided for @easterEggFound.
-  ///
-  /// In zh, this message translates to:
-  /// **'彩蛋已发现，返回设置可开启「全部可用」'**
-  String get easterEggFound;
-
-  /// No description provided for @easterEggRevealFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'彩蛋未能保存，请再试一次'**
-  String get easterEggRevealFailed;
-
-  /// No description provided for @easterEggHelp.
-  ///
-  /// In zh, this message translates to:
-  /// **'彩蛋已开启，全部鱼种与场景可直接使用，无需购买。'**
-  String get easterEggHelp;
-
   /// No description provided for @purchaseHelp.
   ///
   /// In zh, this message translates to:
@@ -435,12 +401,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已解锁'**
   String get unlocked;
-
-  /// No description provided for @easterEggAccess.
-  ///
-  /// In zh, this message translates to:
-  /// **'彩蛋可用'**
-  String get easterEggAccess;
 
   /// No description provided for @pendingApproval.
   ///
@@ -808,6 +768,48 @@ abstract class AppLocalizations {
   /// **'添一尾'**
   String get addFish;
 
+  /// No description provided for @fishManager.
+  ///
+  /// In zh, this message translates to:
+  /// **'管鱼儿'**
+  String get fishManager;
+
+  /// No description provided for @myTank.
+  ///
+  /// In zh, this message translates to:
+  /// **'缸中鱼儿'**
+  String get myTank;
+
+  /// No description provided for @emptyTank.
+  ///
+  /// In zh, this message translates to:
+  /// **'缸里还没有鱼。去「添一尾」挑个新住客吧。'**
+  String get emptyTank;
+
+  /// No description provided for @removeNamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'移出 {name}'**
+  String removeNamed(String name);
+
+  /// No description provided for @removeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只移出这一尾。以后还可以把这个鱼种重新添入鱼缸。'**
+  String get removeHint;
+
+  /// No description provided for @removeAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'移出鱼缸'**
+  String get removeAction;
+
+  /// No description provided for @rosterSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次改动已生效，但未能保存到设备。'**
+  String get rosterSaveFailed;
+
   /// No description provided for @changeScenery.
   ///
   /// In zh, this message translates to:
@@ -999,6 +1001,54 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'恢复未完成，请确认网络和 Apple 账户后重试'**
   String get restoreFailed;
+
+  /// No description provided for @redSea.
+  ///
+  /// In zh, this message translates to:
+  /// **'红海珊瑚'**
+  String get redSea;
+
+  /// No description provided for @redSeaDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'玫瑰珊瑚与碧蓝海水，白砂留出宽阔泳道'**
+  String get redSeaDescription;
+
+  /// No description provided for @oasis.
+  ///
+  /// In zh, this message translates to:
+  /// **'沙漠绿洲'**
+  String get oasis;
+
+  /// No description provided for @oasisDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'暖色砂岩层叠，翡翠水色与静谧砂地'**
+  String get oasisDescription;
+
+  /// No description provided for @butterfly.
+  ///
+  /// In zh, this message translates to:
+  /// **'红海蝶鱼'**
+  String get butterfly;
+
+  /// No description provided for @butterflyDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'金黄体色与深色斜纹，红海蝶鱼的艺术化演绎'**
+  String get butterflyDescription;
+
+  /// No description provided for @anthias.
+  ///
+  /// In zh, this message translates to:
+  /// **'琴尾花鲈'**
+  String get anthias;
+
+  /// No description provided for @anthiasDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'橙金体色泛出紫色微光，珊瑚礁鱼的艺术化演绎'**
+  String get anthiasDescription;
 }
 
 class _AppLocalizationsDelegate
@@ -1012,7 +1062,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'ja', 'zh'].contains(locale.languageCode);
+      <String>['ar', 'en', 'ja', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1021,6 +1071,8 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
     case 'en':
       return AppLocalizationsEn();
     case 'ja':

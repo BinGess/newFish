@@ -6,10 +6,11 @@ import { WaterOptics } from './water-optics.js';
 import { TankPhysics, tankWalls, bodyLimits } from './tank-physics.js';
 import { chooseOpenWater } from './swim-space.js';
 import { aquariumViewport } from './adaptive-viewport.js';
+import { FishRoster, tankCapacity } from './fish-roster.js';
 import { PreparedFishPool } from './prepared-fish-pool.js';
 
 export class Aquarium {
-  constructor(container, { onReady, onError, onCountChange, onFeed, paused = false }) {
+  constructor(container, { onReady, onError, onCountChange, onFeed, onSaveError, canUseFish, paused = false }) {
     this.container = container;
     this.callbacks = { onReady, onError, onCountChange, onFeed };
     this.fish = [];
@@ -58,9 +59,8 @@ export class Aquarium {
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
     this.resize();
-    this.addFish('ryukin', new THREE.Vector3(-this.bounds.x * .60, .65, .8), .15);
-    this.addFish('vermilion', new THREE.Vector3(this.bounds.x * .58, 1.4, -.5), 3.0);
-    this.addFish('ink', new THREE.Vector3(this.bounds.x * .04, .15, .2), 3.25);
+    this.roster = new FishRoster(AQUARIUM_PRESETS.map(p => p.id), onSaveError);
+    this.syncResidents(canUseFish);
     this.fishPool = new PreparedFishPool({
       create: id => createAquariumFish(
         AQUARIUM_PRESETS.find(p => p.id === id),
@@ -174,15 +174,16 @@ export class Aquarium {
     canvas.addEventListener('pointercancel', this.onPointerCancel);
   }
 
-  addFish(presetId, position, phase) {
-    if (this.disposed || this.fish.length >= 6) return false;
+  addFish(presetId, position, phase, residentId) {
+    if (this.disposed || this.fish.length >= tankCapacity ||
+        (residentId == null && this.roster.members.length >= tankCapacity)) return false;
     const preset = AQUARIUM_PRESETS.find((entry) => entry.id === presetId) || AQUARIUM_PRESETS[0];
     const fish = (!position && phase == null && this.fishPool?.take(preset.id)) || createAquariumFish(
       preset,
       position || new THREE.Vector3(0, .8, .3),
       phase ?? Math.random() * Math.PI * 2,
     );
-    return this.placeFish(fish, Boolean(position));
+    return this.placeFish(fish, Boolean(position), residentId);
   }
 
   prepareFish(id) {
@@ -200,7 +201,11 @@ export class Aquarium {
     return this.placeFish(fish);
   }
 
-  placeFish(fish, fixedPosition = false) {
+  placeFish(fish, fixedPosition = false, residentId) {
+    if (residentId == null && this.roster.members.length >= tankCapacity) {
+      fish.dispose();
+      return false;
+    }
     if (!fixedPosition) {
       Object.assign(fish.motion.position,
         chooseOpenWater(fish.motion, bodyLimits(fish.motion, this.bounds), this.fish, true));
@@ -211,10 +216,48 @@ export class Aquarium {
     }
     fish.motion.resetInterpolation();
     fish.syncAnimation(this.elapsed);
+    fish.residentId = residentId ?? this.roster.add(fish.preset.id);
     this.fish.push(fish);
     this.scene.add(fish.group);
     this.callbacks.onCountChange(this.fish.length);
     return true;
+  }
+
+  get residents() {
+    return this.fish.map(f => ({ id: f.residentId, species: f.preset.id }));
+  }
+
+  removeFish(id) {
+    const index = this.fish.findIndex(f => f.residentId === id);
+    if (this.disposed || index < 0) return false;
+    const [fish] = this.fish.splice(index, 1);
+    this.scene.remove(fish.group);
+    fish.dispose();
+    this.roster.forget(id);
+    if (!this.fish.length) this.setFeeding(false);
+    this.callbacks.onCountChange(this.fish.length);
+    return true;
+  }
+
+  syncResidents(canUseFish = () => true, verified = false) {
+    const positions = [
+      [-this.bounds.x * .60, .65, .8, .15],
+      [this.bounds.x * .58, 1.4, -.5, 3.0],
+      [this.bounds.x * .04, .15, .2, 3.25],
+    ];
+    for (const { id, species } of this.roster.members) {
+      const present = this.fish.some(f => f.residentId === id);
+      if (!canUseFish(species)) {
+        // A startup snapshot may contain only free entitlements until StoreKit replies.
+        if (verified) {
+          if (present) this.removeFish(id);
+          else this.roster.forget(id);
+        }
+      } else if (!present) {
+        const p = positions[id - 1];
+        this.addFish(species, p && new THREE.Vector3(p[0], p[1], p[2]), p?.[3], id);
+      }
+    }
   }
 
   async warmFish(fish) {

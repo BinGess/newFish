@@ -10,22 +10,22 @@ const PROFILE = [
   [-.94, .040, .047, -.016], [-.78, .110, .090, -.004],
   [-.60, .245, .171, .010], [-.42, .395, .255, .015],
   [-.22, .505, .312, .025], [0, .550, .342, .038],
-  [.18, .523, .348, .057], [.34, .420, .329, .055],
-  [.48, .302, .279, .024], [.62, .241, .232, -.002],
-  [.75, .190, .186, -.022], [.84, .139, .127, -.034],
+  [.18, .523, .348, .057], [.34, .440, .332, .047],
+  [.48, .348, .296, .019], [.62, .273, .249, -.005],
+  [.75, .202, .194, -.022], [.84, .145, .133, -.034],
   [.895, .090, .083, -.038], [.92, .038, .041, -.038],
 ];
 
 // Ryukin has a short, deep trunk and a steep shoulder behind a blunt face.
 // The snout and peduncle endpoints stay shared with the mouth and tail seams.
 const RYUKIN_PROFILE = [
-  [-.94, .040, .047, -.016], [-.78, .130, .102, -.004],
+  [-.94, .040, .047, -.016], [-.78, .145, .112, -.008],
   [-.60, .285, .194, -.012], [-.42, .425, .281, -.010],
   [-.22, .505, .333, .014], [0, .510, .350, .044],
-  [.18, .467, .344, .068], [.34, .370, .305, .051],
-  [.48, .302, .278, .006], [.62, .267, .247, -.012],
-  [.75, .240, .215, -.029], [.84, .201, .176, -.038],
-  [.895, .132, .121, -.038], [.92, .038, .041, -.038],
+  [.18, .483, .344, .063], [.34, .411, .320, .037],
+  [.48, .334, .285, .004], [.62, .272, .246, -.015],
+  [.75, .213, .199, -.029], [.84, .159, .144, -.038],
+  [.895, .103, .096, -.038], [.92, .038, .041, -.038],
 ];
 
 export function profileAt(x, preset) {
@@ -41,7 +41,9 @@ export function profileAt(x, preset) {
     return (2*t**3-3*t*t+1)*a[channel]+(t**3-2*t*t+t)*m0
       +(-2*t**3+3*t*t)*b[channel]+(t**3-t*t)*m1;
   });
-  const body = 1 - THREE.MathUtils.smoothstep(x, .42, .70);
+  // Scale cheek and operculum with the trunk, fading only at the lip seam.
+  // A trunk-only scale left the small goldfish with an oversized shared head.
+  const body = 1 - THREE.MathUtils.smoothstep(x, .72, .92);
   profile[0] *= THREE.MathUtils.lerp(1, preset.bodyHeight, body);
   profile[1] *= THREE.MathUtils.lerp(1, preset.bodyWidth, body);
   return profile;
@@ -50,7 +52,7 @@ export function profileAt(x, preset) {
 export function bodySurfaceAt(x, angle, preset) {
   const [height, width, center] = profileAt(x, preset);
   const top = Math.sin(angle);
-  const hump = Math.max(0, top) ** 3 * (preset.id === 'ryukin' ? .063 : .018)
+  const hump = Math.max(0, top) ** 3 * (preset.id === 'ryukin' ? .047 : .018)
     * Math.exp(-(((x - .16) / .25) ** 2));
   const cheek = (preset.id === 'ryukin' ? .023 : .012)
     * Math.exp(-(((x - (preset.id === 'ryukin' ? .58 : .53))

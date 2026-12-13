@@ -94,26 +94,34 @@ export function discusFinMaterial(uniforms, kind, side) {
       uFinPhase: uniforms.finPhase, uFinFlow: uniforms.finFlow,
       uPectoral: uniforms.pectoral, uActivity: uniforms.activity,
       uPhase: uniforms.phase, uStroke: uniforms.stroke,
+      uSpread: uniforms.spread, uTurnBend: uniforms.turnBend,
     });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `
       #include <common>
-      uniform float uFinPhase,uFinFlow,uPectoral,uActivity,uPhase,uStroke;
+      uniform float uFinPhase,uFinFlow,uPectoral,uActivity,uPhase,uStroke,uSpread,uTurnBend;
       varying vec3 vDiscusPosition;
       varying vec2 vDiscusFinUv;
     `).replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vDiscusPosition=position; vDiscusFinUv=uv;
-      float flex=pow(uv.x,1.8);
+      float flex=pow(uv.x,1.65);
       ${filament ? `
-        transformed.z+=sin(uFinPhase-uv.x*3.+${side.toFixed(1)})*flex*.050*(.4+uFinFlow);
-        transformed.x+=sin(uFinPhase*.7-uv.x*2.)*flex*.018;
+        float turn=clamp(uTurnBend/.70,-1.,1.);
+        transformed.z+=sin(uFinPhase-uv.x*3.2+${side.toFixed(1)})*flex*.072*(.42+uFinFlow);
+        transformed.z-=turn*flex*.16;
+        transformed.x+=sin(uFinPhase*.7-uv.x*2.1)*flex*.022-flex*(.04+.09*uFinFlow);
       ` : paired ? `
-        float paddle=uPectoral+${(side*.6).toFixed(1)}-uv.x*1.8;
-        transformed.z+=${side.toFixed(1)}*sin(paddle)*flex*.065*uActivity;
-        transformed.y+=sin(paddle-.4)*flex*.014*uActivity;
+        float paddle=uPectoral+${(side*.9).toFixed(1)}-uv.x*1.9-uv.y*.78;
+        float inside=clamp(uTurnBend/.65,-1.,1.)*${side.toFixed(1)};
+        transformed.z+=${side.toFixed(1)}*sin(paddle)*flex*.115*uActivity*(1.-inside*.28);
+        transformed.z+=${side.toFixed(1)}*flex*(clamp(uSpread-1.,0.,1.6)*.12+max(0.,inside)*.090+inside*.032);
+        transformed.x-=flex*clamp(uSpread-1.,0.,1.6)*.042;
+        transformed.y+=sin(paddle-.45)*flex*.030*uActivity;
       ` : `
-        transformed.z+=sin(uFinPhase-uv.x*2.5+uv.y*7.)*flex*.035*(.3+uFinFlow);
-        transformed.z+=sin(uPhase-3.5-uv.x*2.)*flex*.016*uStroke;
+        float turn=clamp(uTurnBend/.70,-1.,1.);
+        transformed.z+=sin(uFinPhase-uv.x*2.7+uv.y*7.2)*flex*.052*(.32+uFinFlow);
+        transformed.z+=sin(uPhase-3.25-uv.x*2.2-uv.y*1.4)*flex*.028*(.2+uStroke);
+        transformed.z-=turn*flex*.072;
       `}
     `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `

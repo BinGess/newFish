@@ -6,7 +6,8 @@ enum AppLanguage {
   system(null, ''),
   chinese('zh', '中文'),
   english('en', 'English'),
-  japanese('ja', '日本語');
+  japanese('ja', '日本語'),
+  arabic('ar', 'العربية');
 
   const AppLanguage(this.code, this.nativeName);
   final String? code;
@@ -36,7 +37,7 @@ class LocaleController extends ChangeNotifier with WidgetsBindingObserver {
   /// Unknown device languages use English; inspect the full preferred list.
   static Locale resolve(List<Locale>? locales) {
     for (final locale in locales ?? const <Locale>[]) {
-      if (const ['zh', 'en', 'ja'].contains(locale.languageCode)) {
+      if (const ['zh', 'en', 'ja', 'ar'].contains(locale.languageCode)) {
         return Locale(locale.languageCode);
       }
     }
@@ -68,7 +69,9 @@ class LocaleController extends ChangeNotifier with WidgetsBindingObserver {
     saving = true;
     notifyListeners();
     try {
-      await _channel.invokeMethod<void>('setLanguage', {'language': value.code});
+      await _channel.invokeMethod<void>('setLanguage', {
+        'language': value.code,
+      });
       if (_disposed) return false;
       language = value;
       return true;

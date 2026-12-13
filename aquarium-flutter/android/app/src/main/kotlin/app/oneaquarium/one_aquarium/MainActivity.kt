@@ -18,33 +18,12 @@ class MainActivity : FlutterActivity() {
                 "setLanguage" -> {
                     val code = call.argument<String>("language")
                     if (!call.hasArgument("language") ||
-                        (code != null && code !in listOf("zh", "en", "ja"))) {
+                        (code != null && code !in listOf("zh", "en", "ja", "ar"))) {
                         result.error("INVALID_LANGUAGE", "Unsupported language", null)
                     } else {
                         val saved = preferences.edit().putString("language", code).commit()
                         if (saved) result.success(null)
                         else result.error("SAVE_FAILED", "Language could not be saved", null)
-                    }
-                }
-                "get" -> {
-                    val revealed = preferences.getBoolean("easterEggRevealed", false)
-                    result.success(mapOf(
-                        "revealed" to revealed,
-                        "enabled" to (revealed && preferences.getBoolean("easterEggEnabled", false))
-                    ))
-                }
-                "set" -> {
-                    val revealed = call.argument<Boolean>("revealed")
-                    val enabled = call.argument<Boolean>("enabled")
-                    if (revealed == null || enabled == null) {
-                        result.error("INVALID_SETTINGS", "Invalid local settings", null)
-                    } else {
-                        val saved = preferences.edit()
-                            .putBoolean("easterEggRevealed", revealed)
-                            .putBoolean("easterEggEnabled", revealed && enabled)
-                            .commit()
-                        if (saved) result.success(null)
-                        else result.error("SAVE_FAILED", "Settings could not be saved", null)
                     }
                 }
                 else -> result.notImplemented()

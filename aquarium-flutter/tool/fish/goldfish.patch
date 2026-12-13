@@ -1,0 +1,396 @@
+--- src/fish-anatomy.js
++++ src/fish-anatomy.js
+@@ -2,30 +2,33 @@
+ import { repairSurfaceNormals } from './graphics.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ 
+-export const FACE = { eyeX: .655, eyeY: .11, noseX: .79, noseY: .078, mouthX: .914, mouthY: -.038 };
++export const FACE = { eyeX: .706, eyeY: .051, noseX: .829, noseY: .047, mouthX: .914, mouthY: -.038 };
+ 
+-// A rounded shoulder, full cheek, deep belly and narrow caudal peduncle.
+-// Keep the longitudinal ends within the established collision envelope.
++// Each section gives x, vertical radius, lateral radius and centre height.
++// Carry the belly back towards the peduncle. The forehead continues the
++// shoulder slope without a second bulge over the eye.
+ const PROFILE = [
+-  [-.94, .040, .047, -.016], [-.78, .110, .090, -.004],
+-  [-.60, .245, .171, .010], [-.42, .395, .255, .015],
+-  [-.22, .505, .312, .025], [0, .550, .342, .038],
+-  [.18, .523, .348, .057], [.34, .440, .332, .047],
+-  [.48, .348, .296, .019], [.62, .273, .249, -.005],
+-  [.75, .202, .194, -.022], [.84, .145, .133, -.034],
+-  [.895, .090, .083, -.038], [.92, .038, .041, -.038],
++  [-.94, .040, .047, -.016], [-.80, .114, .095, -.014],
++  [-.67, .224, .170, -.007], [-.52, .362, .253, -.003],
++  [-.35, .472, .310, -.001], [-.16, .532, .344, .003],
++  [.03, .544, .353, .009], [.21, .520, .347, .015],
++  [.36, .464, .328, .012], [.50, .388, .295, .001],
++  [.62, .328, .260, -.006], [.72, .275, .220, -.013],
++  [.80, .215, .173, -.021], [.86, .149, .124, -.030],
++  [.898, .084, .078, -.036], [.92, .038, .041, -.038],
+ ];
+ 
+-// Ryukin has a short, deep trunk and a steep shoulder behind a blunt face.
+-// The snout and peduncle endpoints stay shared with the mouth and tail seams.
++// The higher Ryukin shoulder breaks a little earlier, behind the gill.
++// Both profiles meet the same mouth and caudal attachment rings.
+ const RYUKIN_PROFILE = [
+-  [-.94, .040, .047, -.016], [-.78, .145, .112, -.008],
+-  [-.60, .285, .194, -.012], [-.42, .425, .281, -.010],
+-  [-.22, .505, .333, .014], [0, .510, .350, .044],
+-  [.18, .483, .344, .063], [.34, .411, .320, .037],
+-  [.48, .334, .285, .004], [.62, .272, .246, -.015],
+-  [.75, .213, .199, -.029], [.84, .159, .144, -.038],
+-  [.895, .103, .096, -.038], [.92, .038, .041, -.038],
++  [-.94, .040, .047, -.016], [-.80, .135, .111, -.012],
++  [-.67, .262, .183, -.009], [-.52, .400, .264, -.007],
++  [-.35, .494, .322, -.002], [-.16, .548, .349, .009],
++  [.03, .561, .355, .023], [.20, .528, .344, .032],
++  [.35, .452, .327, .013], [.48, .372, .294, -.009],
++  [.62, .313, .253, -.010], [.72, .266, .214, -.016],
++  [.80, .213, .173, -.023], [.86, .150, .125, -.031],
++  [.898, .086, .080, -.037], [.92, .038, .041, -.038],
+ ];
+ 
+ export function profileAt(x, preset) {
+@@ -52,11 +55,9 @@
+ export function bodySurfaceAt(x, angle, preset) {
+   const [height, width, center] = profileAt(x, preset);
+   const top = Math.sin(angle);
+-  const hump = Math.max(0, top) ** 3 * (preset.id === 'ryukin' ? .047 : .018)
+-    * Math.exp(-(((x - .16) / .25) ** 2));
+-  const cheek = (preset.id === 'ryukin' ? .023 : .012)
+-    * Math.exp(-(((x - (preset.id === 'ryukin' ? .58 : .53))
+-      / (preset.id === 'ryukin' ? .17 : .15)) ** 2)) * Math.cos(angle) ** 2;
++  const hump = Math.max(0, top) ** 3 * (preset.id === 'ryukin' ? .036 : .011)
++    * Math.exp(-(((x - .065) / .235) ** 2));
++  const cheek = .009 * Math.exp(-(((x - .555) / .145) ** 2)) * Math.cos(angle) ** 2;
+   return [x, center + top * height + hump, Math.cos(angle) * (width + cheek)];
+ }
+ 
+@@ -160,10 +161,10 @@
+ 
+ function gillPoint(r, q, preset, side) {
+   const v = q * 2 - 1;
+-  const x = THREE.MathUtils.lerp(.29 + .13 * v * v, .60 - .025 * v * v, r);
++  const x = THREE.MathUtils.lerp(.435 + .112 * v * v - .016 * v, .617 - .012 * v * v, r);
+   const angle = v * 1.08;
+   const point = bodySurfaceAt(x, angle, preset);
+-  const rise = .003 + .008 * Math.sin(r * Math.PI) ** 1.1 * Math.sin(q * Math.PI) ** .7;
++  const rise = .002 + .005 * Math.sin(r * Math.PI) ** 1.1 * Math.sin(q * Math.PI) ** .7;
+   point[1] += Math.sin(angle) * rise;
+   point[2] = side * (point[2] + Math.cos(angle) * rise);
+   return point;
+@@ -199,7 +200,7 @@
+ 
+ export function finRoot(preset, kind, side) {
+   if (kind === 2) {
+-    const point = surfaceAtHeight(.32, -.16, preset, side);
++    const point = surfaceAtHeight(.379, -.155, preset, side);
+     point[2] -= side * .005;
+     return point;
+   }
+@@ -264,7 +265,7 @@
+         * Math.sin(q * Math.PI * 5 + .6) : 0;
+       if (kind === 1) {
+       const cleft = 1 - .035 * Math.sin(q * Math.PI * 16) ** 8 * r * r;
+-        const sail = ryukin ? .55 * (1 - q * .28) : .30;
++        const sail = ryukin ? .46 * (1 - q * .28) : .285 * (1 - q * .18);
+         return [root[0] - r * .11, root[1] - embed + r * fan * sail * cleft,
+           thickness + fold * .043 + curl * .018 * fan
+             + .003 * Math.sin(q * Math.PI * 32) * r * r];
+@@ -272,14 +273,14 @@
+       const cleft = 1 - .045 * Math.sin(q * Math.PI * 18) ** 8 * r * r;
+       const point = new THREE.Vector3(...root).addScaledVector(normal, thickness - embed);
+       if (kind === 2) return [
+-        point.x - r * (.22 + q * .22),
+-        point.y - r * (.27 * fan * cleft + .065 * q),
++        point.x - r * (.19 + q * .19 + fan * .093),
++        point.y - r * (.238 * fan * cleft + .086 * (1 - q)),
+         point.z + side * (r * fan * .22 + fold * .025),
+       ];
+       const flowing = preset.id === 'ryukin' ? 1.42 : 1;
+       const length = (kind === 3 ? .35 : .30) * flowing;
+       const height = (kind === 3 ? .19 : .18) * flowing;
+-      return [point.x - r * (.13 + q * length),
++      return [point.x - r * (.10 + q * length + .056 * fan),
+         point.y - r * fan * height * cleft + curl * .026 * fan,
+         point.z + side * (.06 * r + fold * .052 + curl * .022 * fan
+           + .002 * Math.sin(q * Math.PI * 36) * r * r)];
+--- src/fish.js
++++ src/fish.js
+@@ -10,9 +10,9 @@
+ import { loadGlassTissue, disposeGlassTissue } from './glass-catfish-optics.js';
+ 
+ export const FISH_PRESETS = [
+-  { id: 'ryukin', name: '琉金', description: '红白珠鳞，舒展如绢的双尾', orange: '#c91c08', pale: '#dbe2df', fin: '#f6f6ee', pattern: 0, size: 1, bodyHeight: 1, bodyWidth: 1, tailLength: 1.17 },
+-  { id: 'vermilion', name: '朱砂', description: '一抹暖橘，点亮水中的日常', orange: '#ce5613', pale: '#edaa47', fin: '#dea86b', pattern: 1, size: .82, bodyHeight: .90, bodyWidth: .94, tailLength: .95 },
+-  { id: 'ink', name: '墨金', description: '墨色落金，自有安静的美', orange: '#8f7342', pale: '#1c201d', fin: '#897953', pattern: 2, size: .88, bodyHeight: .94, bodyWidth: .91, tailLength: 1.02 },
++  { id: 'ryukin', name: '琉金', description: '红白珠鳞，舒展如绢的双尾', orange: '#ca2911', pale: '#e8e4d7', fin: '#f6f6ee', pattern: 0, size: 1, bodyHeight: 1, bodyWidth: 1, tailLength: 1.17 },
++  { id: 'vermilion', name: '朱砂', description: '一抹暖橘，点亮水中的日常', orange: '#d8490a', pale: '#efac48', fin: '#ed963c', pattern: 1, size: .82, bodyHeight: .90, bodyWidth: .94, tailLength: .95 },
++  { id: 'ink', name: '墨金', description: '墨色落金，自有安静的美', orange: '#af7638', pale: '#24252a', fin: '#72634d', pattern: 2, size: .88, bodyHeight: .94, bodyWidth: .91, tailLength: 1.02 },
+ ];
+ 
+ const skinLibrary = new Map();
+@@ -70,6 +70,9 @@
+   };
+ }
+ 
++// Share the dimensions between the eye meshes, iris shader and skin shadow.
++const irisRadius = preset => preset.id === 'ryukin' ? .067 : .064;
++
+ const pigmentGLSL = `
+   uniform vec3 uOrange,uPale;
+   uniform float uPattern,uSkinAmount;
+@@ -83,46 +86,56 @@
+       // Keep the old photographic atlas out of this reference-specific pattern:
+       // its baked lighting otherwise washes red into peach and breaks the saddle.
+       float edgeNoise=detailFbm(vec3(p.x*8.,p.y*13.,abs(p.z)*9.)+vec3(3.,7.,1.))-.5;
+-      float border=.17+.055*sin(p.x*5.2)+edgeNoise*.10;
+-      float saddle=smoothstep(border-.008,border+.008,p.y);
+-      saddle*=1.-smoothstep(.76,.88,p.x);
+-      float crown=smoothstep(.42,.59,p.x)*smoothstep(.08,.17,p.y)
+-        *(1.-smoothstep(.82,.92,p.x));
+-      vec2 patchPoint=vec2(p.x,p.y)+vec2(edgeNoise,
+-        detailNoise(vec3(p.y*19.,p.x*17.,abs(p.z)*13.))-.5)*.11;
+-      float patchA=length((patchPoint-vec2(-.22,-.10))/vec2(.17,.31));
+-      float patchB=length((patchPoint-vec2(.13,.04))/vec2(.11,.25));
+-      float patchC=length((patchPoint-vec2(-.64,.13))/vec2(.15,.18));
+-      float islands=1.-smoothstep(.93,1.00,min(patchA,min(patchB,patchC))+edgeNoise*.26);
+-      float red=max(max(saddle,crown),islands);
+-      red=max(red,(1.-smoothstep(-.76,-.57,p.x))*.94);
+-      vec3 silver=uPale*mix(vec3(.90,.94,.95),vec3(1.),smoothstep(-.57,.12,p.y));
+-      vec3 vermilion=uOrange*mix(vec3(.60,.62,.64),vec3(.96,.87,.79),
++      // Let the crown clear the orbit. A narrow cream break separates
++      // the shoulder from the rear saddle, following the scales at its edge.
++      float border=.195+.04*sin(p.x*5.)+edgeNoise*.13;
++      float saddle=smoothstep(border-.023,border+.023,p.y);
++      saddle*=1.-smoothstep(.73,.85,p.x);
++      vec2 patchPoint=p.xy+vec2(edgeNoise,
++        detailNoise(vec3(p.y*16.,p.x*13.,abs(p.z)*11.))-.5)*.080;
++      float rear=length((patchPoint-vec2(-.59,.065))/vec2(.164,.231));
++      float flank=length((patchPoint-vec2(-.155,.123))/vec2(.195,.427));
++      float shoulder=length((patchPoint-vec2(.282,.175))/vec2(.155,.325));
++      float islands=1.-smoothstep(.91,1.06,min(rear,min(flank,shoulder))+edgeNoise*.27);
++      float red=max(saddle,islands);
++      float gap=abs(patchPoint.x+.363-.15*patchPoint.y);
++      red*=smoothstep(.032,.112,gap);
++      red=max(red,(1.-smoothstep(-.78,-.59,p.x))*.85);
++      vec3 silver=uPale*mix(vec3(.80,.86,.91),vec3(1.),smoothstep(-.48,.10,p.y));
++      vec3 vermilion=uOrange*mix(vec3(.64,.50,.45),vec3(1.04,.95,.84),
+         detailNoise(vec3(p.x*4.,p.y*5.,abs(p.z)*4.)));
+       vec3 color=mix(silver,vermilion,red);
+-      float face=smoothstep(.67,.87,p.x)*(1.-smoothstep(.10,.22,p.y));
+-      return mix(color,uPale*vec3(1.,.83,.67),face*.38);
++      vec2 blush=(p.xy-vec2(.59,-.072))*vec2(6.4,7.8);
++      return color*mix(vec3(1.),vec3(1.03,.81,.74),exp(-dot(blush,blush)));
+     }
+-    vec3 pigmentPoint=vec3(p.x*1.8,p.y*2.3,abs(p.z)*1.8)+vec3(.3,1.7,2.6);
+-    float pigment=detailNoise(pigmentPoint)*.76+detailFbm(pigmentPoint*2.1)*.24;
+-    float orangeAmount=smoothstep(.40,.53,pigment+p.y*.13);
+-    orangeAmount *= smoothstep(-.48,-.26,p.y);
+-    orangeAmount *= 1.-smoothstep(.48,.77,p.x);
+-    orangeAmount=max(orangeAmount,smoothstep(.03,.20,p.y)*smoothstep(.45,.82,p.x)*.72);
+-    if(uPattern>0.5 && uPattern<1.5) orangeAmount=.72+smoothstep(-.36,.22,p.y)*.28;
+-    if(uPattern>1.5) orangeAmount=smoothstep(.27,.60,-p.y+pigment*.40)*.78;
+-    vec3 color=mix(uPale,uOrange,orangeAmount);
+-    float mask=smoothstep(.12,.24,uv.x)*(1.-smoothstep(.87,.97,uv.x))*uSkinAmount;
+-    return mix(color,texture2D(uSkinTex,uv,4.).rgb,mask*.50);
++    // The atlas contains studio lighting. Compress its brightest areas
++    // before mixing so the scales respond to the moving tank light.
++    float flankMask=smoothstep(-.86,-.55,p.x)*(1.-smoothstep(.364,.567,p.x));
++    float belly=1.-smoothstep(-.405,.02,p.y);
++    float back=smoothstep(.03,.49,p.y);
++    vec3 atlas=texture2D(uSkinTex,uv,1.0).rgb;
++    vec3 color;
++    if(uPattern<1.5) {
++      color=mix(uOrange,uPale,belly*.84);
++      color*=mix(vec3(1.),vec3(.86,.66,.55),back);
++      color=mix(color,atlas*vec3(1.,.83,.74),flankMask*uSkinAmount*.36);
++    } else {
++      float bloom=detailNoise(vec3(p.x*5.,p.y*6.,abs(p.z)*5.));
++      color=mix(uPale,uOrange,belly*(.36+bloom*.45));
++      color*=1.-back*.21;
++      color=mix(color,atlas/(1.+atlas*3.5),flankMask*uSkinAmount*.51);
++    }
++    vec2 cheek=(p.xy-vec2(.595,-.065))*vec2(6.8,7.5);
++    return color+uOrange*exp(-dot(cheek,cheek))*(uPattern<1.5 ? .11 : .15);
+   }
+ `;
+ 
+ function bodyMaterial(preset, scales = false) {
+   const ryukin = preset.id === 'ryukin';
+   const material = new THREE.MeshPhysicalMaterial({
+-    color: 'white', roughness: ryukin ? .38 : .33, metalness: ryukin ? .13 : .045,
+-    clearcoat: ryukin ? .12 : .24, clearcoatRoughness: .27,
+-    specularIntensity: ryukin ? .52 : .64, sheen: .13, sheenRoughness: .58,
++    color: 'white', roughness: ryukin ? .40 : .425, metalness: ryukin ? .13 : .045,
++    clearcoat: ryukin ? .09 : .115, clearcoatRoughness: .27,
++    specularIntensity: ryukin ? .46 : .49, sheen: .13, sheenRoughness: .58,
+     sheenColor: new THREE.Color(ryukin ? '#e5eeed' : '#ead9b5'),
+     iridescence: ryukin ? .12 : 0, iridescenceIOR: 1.30,
+     iridescenceThicknessRange: [180, 270],
+@@ -137,7 +150,7 @@
+     `).replace('#include <begin_vertex>', `
+       #include <begin_vertex>
+       vFishUv = ${scales ? 'scaleBodyUv' : 'uv'};
+-      vFishPosition = ${scales ? 'scaleCenter' : 'position'};
++      vFishPosition = ${scales ? 'mix(position,scaleCenter,.32)' : 'position'};
+     `);
+     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
+       #include <common>
+@@ -167,9 +180,9 @@
+       vec3 p = vFishPosition;
+       vec3 bodyColor=fishPigment(p,vFishUv);
+       vec3 scaleDetail=fishScale(vFishUv);
+-      float scaleMask=smoothstep(.10,.19,vFishUv.x)*(1.-smoothstep(.67,.75,vFishUv.x));
++      float scaleMask=smoothstep(.10,.19,vFishUv.x)*(1.-smoothstep(.685,.75,vFishUv.x));
+       bodyColor *= 1.-scaleDetail.y*(uPattern<.5 ? .12 : .070)*scaleMask;
+-      bodyColor += (uPattern<.5 ? vec3(.010,.012,.011) : vec3(.032,.029,.022))*scaleDetail.z*scaleMask;
++      bodyColor += (uPattern<.5 ? vec3(.010,.012,.011) : vec3(.018,.015,.009))*scaleDetail.z*scaleMask;
+       bodyColor *= .97+filteredDetailNoise(p*145.)*.045;
+       if(uPattern<.5) {
+         vec2 grid=ryukinScaleGrid(vFishUv);
+@@ -178,8 +191,8 @@
+       }
+       float underside=1.-smoothstep(-.48,-.18,p.y);
+       bodyColor=mix(bodyColor,bodyColor*vec3(1.035,1.01,.97),underside*.30);
+-      vec2 eyeOffset=(p.xy-vec2(.655,.11))*vec2(19.,21.);
+-      vec2 mouthOffset=(p.xy-vec2(.843,-.079))*vec2(32.,39.);
++      vec2 eyeOffset=(p.xy-vec2(${FACE.eyeX},${FACE.eyeY}))*vec2(14.,14.4);
++      vec2 mouthOffset=(p.xy-vec2(.894,-.061))*vec2(34.,40.);
+       float eyeSocket=exp(-dot(eyeOffset,eyeOffset));
+       float mouthCrease=exp(-dot(mouthOffset,mouthOffset));
+       bodyColor *= 1.-eyeSocket*(uPattern<.5 ? .18 : .10)
+@@ -216,7 +229,7 @@
+       }
+     `);
+   };
+-  material.customProgramCacheKey = () => `goldfish-body-v11-${preset.pattern}-${scales}`;
++  material.customProgramCacheKey = () => `goldfish-body-v13-${preset.pattern}-${scales}`;
+   return material;
+ }
+ 
+@@ -235,20 +248,20 @@
+       transformed += normal * gillFlex * uBreath * .004;
+     `);
+   };
+-  material.customProgramCacheKey = () => `goldfish-operculum-v4-${preset.pattern}`;
++  material.customProgramCacheKey = () => `goldfish-operculum-v5-${preset.pattern}`;
+   return material;
+ }
+ 
+ function irisMaterial(preset) {
+   const material = new THREE.MeshPhysicalMaterial({
+-    color: preset.pattern === 2 ? '#a08a57' : preset.id === 'ryukin' ? '#797c52' : '#caba79',
++    color: preset.pattern === 2 ? '#a08a57' : preset.id === 'ryukin' ? '#bc8843' : '#d89c42',
+     roughness: .29, metalness: .18, clearcoat: .42, clearcoatRoughness: .16,
+   });
+   material.onBeforeCompile = shader => {
+     shader.vertexShader = shader.vertexShader.replace('#include <common>',
+       '#include <common>\nvarying vec2 vIris;')
+       .replace('#include <begin_vertex>', `#include <begin_vertex>
+-        vIris=position.xy/${preset.id === 'ryukin' ? '.0726' : '.055'};`);
++        vIris=position.xy/${irisRadius(preset)};`);
+     shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
+       '#include <common>\nvarying vec2 vIris;')
+       .replace('#include <color_fragment>', `
+@@ -256,11 +269,11 @@
+         float angle=atan(vIris.y,vIris.x);
+         float radius=length(vIris);
+         float fibres=sin(angle*86.+sin(angle*21.)*2.+radius*12.);
+-        float limbus=smoothstep(.81,.98,radius);
+-        diffuseColor.rgb*=.82+fibres*.13-limbus*.46;
++        float limbus=smoothstep(.80,.99,radius);
++        diffuseColor.rgb*=.78+fibres*.12-limbus*.53-.15*vIris.y;
+       `);
+   };
+-  material.customProgramCacheKey = () => `goldfish-iris-v2-${preset.id}`;
++  material.customProgramCacheKey = () => `goldfish-iris-v3-${preset.id}`;
+   return material;
+ }
+ 
+@@ -380,7 +393,15 @@
+       ray*=joints;
+       float membrane=sin(ribs*6.283185)*.5+.5;
+       float pigment=1.-smoothstep(.15,.8,vFinUv.x);
+-      float rootPigment=(1.-smoothstep(.03,.53,vFinUv.x))*.54;
++      float rootPigment=(1.-smoothstep(.05,.73,vFinUv.x))*.60;
++      // Colour follows the fin rays, with less pigment at the membrane edge.
++      if(uPattern>.5) {
++        float fade=smoothstep(.42,1.,vFinUv.x);
++        float glint=(ray*.70+branches*.45)*fade;
++        vec3 rim=uPattern<1.5 ? vec3(1.,.62,.25) : vec3(.50,.31,.12);
++        diffuseColor.rgb=mix(diffuseColor.rgb,rim,glint*.55);
++        diffuseColor.a*=1.-fade*.36;
++      }
+       if(uPattern<.5) {
+         float redEdge=.13+.025*sin(vFinUv.y*24.)+.018*sin(vFinUv.y*57.);
+         rootPigment=(1.-smoothstep(redEdge-.025,redEdge+.060,vFinUv.x))*.66;
+@@ -423,7 +444,7 @@
+       }
+     `);
+   };
+-  material.customProgramCacheKey = () => `goldfish-fin-v15-${preset.pattern}-${kind}-${side}`;
++  material.customProgramCacheKey = () => `goldfish-fin-v16-${preset.pattern}-${kind}-${side}`;
+   return material;
+ }
+ 
+@@ -508,7 +529,7 @@
+     }
+ 
+     const eyeMaterial = new THREE.MeshPhysicalMaterial({
+-      color: '#040705', roughness: .115, clearcoat: 1, clearcoatRoughness: .045,
++      color: '#090a08', roughness: .155, clearcoat: 1, clearcoatRoughness: .095,
+       specularIntensity: 1,
+     });
+     const iris = irisMaterial(preset);
+@@ -516,8 +537,8 @@
+       color: preset.pattern === 2 ? '#29271e' : '#98624a', roughness: .58,
+     });
+     const gillBorderMaterial = new THREE.MeshStandardMaterial({
+-      color: preset.pattern === 2 ? '#39362a' : '#b8906b',
+-      roughness: .52, transparent: true, opacity: .42, depthWrite: false,
++      color: preset.pattern === 2 ? '#241911' : preset.pattern === 1 ? '#a34315' : '#bd846d',
++      roughness: .52, transparent: true, opacity: .34, depthWrite: false,
+     });
+     const breathingGillMaterial = gillMaterial(preset, this.uniforms);
+     this.gills = [];
+@@ -525,21 +546,21 @@
+       const eyePoint = surfaceAtHeight(FACE.eyeX, FACE.eyeY, preset, side);
+       const eyeNormal = surfaceNormalAtHeight(FACE.eyeX, FACE.eyeY, preset, side);
+       const eyeRotation = new THREE.Quaternion().setFromUnitVectors(LOCAL_Z, eyeNormal);
+-      const eyeSize = preset.id === 'ryukin' ? 1.32 : 1;
+-      const eyeIris = new THREE.Mesh(new THREE.SphereGeometry(.055 * eyeSize, 40, 24), iris);
++      const radius = irisRadius(preset);
++      const eyeIris = new THREE.Mesh(new THREE.SphereGeometry(radius, 40, 24), iris);
+       eyeIris.position.fromArray(eyePoint).addScaledVector(eyeNormal, .006);
+       eyeIris.quaternion.copy(eyeRotation);
+-      eyeIris.scale.set(1, .96, .40);
++      eyeIris.scale.set(1, .98, .38);
+       if (preset.id === 'ryukin') {
+-        const eyelid = new THREE.Mesh(new THREE.TorusGeometry(.055 * eyeSize, .0045, 8, 40),
+-          new THREE.MeshPhysicalMaterial({ color: '#922515', roughness: .42, clearcoat: .12 }));
++        const eyelid = new THREE.Mesh(new THREE.TorusGeometry(radius, .0045, 8, 40),
++          new THREE.MeshPhysicalMaterial({ color: '#8b613d', roughness: .42, clearcoat: .12 }));
+         eyelid.position.fromArray(eyePoint).addScaledVector(eyeNormal, .009);
+         eyelid.quaternion.copy(eyeRotation);
+         eyelid.scale.y = .96;
+         this.rig.attachHead(eyelid);
+       }
+-      const eye = new THREE.Mesh(new THREE.SphereGeometry(.036 * eyeSize, 40, 24), eyeMaterial);
+-      eye.position.fromArray(eyePoint).addScaledVector(eyeNormal, .026);
++      const eye = new THREE.Mesh(new THREE.SphereGeometry(radius * .73, 40, 24), eyeMaterial);
++      eye.position.fromArray(eyePoint).addScaledVector(eyeNormal, radius * .34);
+       eye.quaternion.copy(eyeRotation);
+       eye.scale.set(1, .98, .48);
+       this.rig.attachHead(eyeIris, eye);
+@@ -549,7 +570,7 @@
+       nostril.scale.z = .45;
+       this.rig.attachHead(nostril);
+       const gill = this.rig.skin(gillGeometry(preset, side), breathingGillMaterial);
+-      const border = tube(this.rig, gillEdge(preset, side), .0018, gillBorderMaterial);
++      const border = tube(this.rig, gillEdge(preset, side), .0020, gillBorderMaterial);
+       this.gills.push(gill);
+       this.group.add(gill, border);
+     }

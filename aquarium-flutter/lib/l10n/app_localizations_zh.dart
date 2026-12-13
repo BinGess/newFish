@@ -41,7 +41,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get languageFallback => '支持中文、English 和日本語。其他系统语言默认使用 English。';
+  String get languageFallback => '支持中文、English、日本語和 العربية，其他系统语言使用英语。';
 
   @override
   String get languageSaveFailed => '语言设置未能保存，请再试一次';
@@ -102,11 +102,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchasesTitle => '把喜欢，留在水境。';
 
   @override
-  String get purchasesDescription => '水草庭院与琉金、朱砂、墨金免费。其他鱼种与场景可分别购买，永久解锁。';
+  String get purchasesDescription => '部分鱼类和场景免费开放，其余内容可单独购买并永久解锁。';
 
   @override
   String get purchaseInstructions =>
-      '在「添一尾」或「换场景」中查看喜欢的内容和当前价格。购买由 App Store 确认，无订阅、无自动续费。更换设备或重新安装后，使用相同 Apple 账户恢复购买。';
+      '在「管鱼儿」或「换场景」中查看喜欢的内容和当前价格。购买由 App Store 确认，无订阅、无自动续费。更换设备或重新安装后，使用相同 Apple 账户恢复购买。';
 
   @override
   String get fishSpecies => '鱼种';
@@ -161,24 +161,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeSelection => '关闭选择';
 
   @override
-  String get easterEgg => '彩蛋 · 全部可用';
-
-  @override
-  String get easterEggDescription => '开启后，无需购买即可使用所有鱼种和场景。关闭后恢复购买状态。';
-
-  @override
-  String get easterEggSaveFailed => '彩蛋设置未能保存，请再试一次';
-
-  @override
-  String get easterEggFound => '彩蛋已发现，返回设置可开启「全部可用」';
-
-  @override
-  String get easterEggRevealFailed => '彩蛋未能保存，请再试一次';
-
-  @override
-  String get easterEggHelp => '彩蛋已开启，全部鱼种与场景可直接使用，无需购买。';
-
-  @override
   String get purchaseHelp => '单项购买，永久解锁。已购鱼种可重复添入，不按尾数收费。';
 
   @override
@@ -186,9 +168,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unlocked => '已解锁';
-
-  @override
-  String get easterEggAccess => '彩蛋可用';
 
   @override
   String get pendingApproval => '待批准';
@@ -382,6 +361,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addFish => '添一尾';
 
   @override
+  String get fishManager => '管鱼儿';
+
+  @override
+  String get myTank => '缸中鱼儿';
+
+  @override
+  String get emptyTank => '缸里还没有鱼。去「添一尾」挑个新住客吧。';
+
+  @override
+  String removeNamed(String name) {
+    return '移出 $name';
+  }
+
+  @override
+  String get removeHint => '只移出这一尾。以后还可以把这个鱼种重新添入鱼缸。';
+
+  @override
+  String get removeAction => '移出鱼缸';
+
+  @override
+  String get rosterSaveFailed => '本次改动已生效，但未能保存到设备。';
+
+  @override
   String get changeScenery => '换场景';
 
   @override
@@ -478,4 +480,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreFailed => '恢复未完成，请确认网络和 Apple 账户后重试';
+
+  @override
+  String get redSea => '红海珊瑚';
+
+  @override
+  String get redSeaDescription => '玫瑰珊瑚与碧蓝海水，白砂留出宽阔泳道';
+
+  @override
+  String get oasis => '沙漠绿洲';
+
+  @override
+  String get oasisDescription => '暖色砂岩层叠，翡翠水色与静谧砂地';
+
+  @override
+  String get butterfly => '红海蝶鱼';
+
+  @override
+  String get butterflyDescription => '金黄体色与深色斜纹，红海蝶鱼的艺术化演绎';
+
+  @override
+  String get anthias => '琴尾花鲈';
+
+  @override
+  String get anthiasDescription => '橙金体色泛出紫色微光，珊瑚礁鱼的艺术化演绎';
 }

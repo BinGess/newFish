@@ -7,7 +7,7 @@ enum NoticeCode {
   accessUpdated, buyOnDevice, storeConnectionFailed, productsUnavailable,
   purchaseStateUpdated, storeUnavailable, purchaseUnlocked, purchaseVerifying,
   purchaseCancelled, purchasePending, purchaseFailed, purchaseRetry,
-  restoreOnDevice, nothingToRestore, restoredItems, restoreFailed,
+  restoreOnDevice, nothingToRestore, restoredItems, restoreFailed, rosterSaveFailed,
 }
 
 class AppNotice {
@@ -49,5 +49,6 @@ class AppNotice {
     NoticeCode.nothingToRestore => l.nothingToRestore,
     NoticeCode.restoredItems => l.restoredItems(count),
     NoticeCode.restoreFailed => l.restoreFailed,
+    NoticeCode.rosterSaveFailed => l.rosterSaveFailed,
   };
 }

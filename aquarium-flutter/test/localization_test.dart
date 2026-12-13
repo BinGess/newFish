@@ -61,6 +61,8 @@ void main() {
       Locale('en', 'GB'),
       Locale('en', 'US'),
       Locale('ja', 'JP'),
+      Locale('ar', 'SA'),
+      Locale('ar', 'AE'),
     ]) {
       expect(LocaleController.resolve([locale]), Locale(locale.languageCode));
     }
@@ -141,8 +143,8 @@ void main() {
     final information = AppInformation.fromJson(template);
     for (final locale in AppLocalizations.supportedLocales) {
       final l = lookupAppLocalizations(locale);
-      expect(fishCollection(l).length, 8);
-      expect(fishCollection(l).map((fish) => fish.$1).toSet().length, 8);
+      expect(fishCollection(l).length, 10);
+      expect(fishCollection(l).map((fish) => fish.$1).toSet().length, 10);
       for (final notice in NoticeCode.values) {
         expect(AppNotice(notice, count: 2).resolve(l), isNotEmpty);
       }
@@ -209,16 +211,19 @@ void main() {
       await tester.pumpAndSettle();
       commands.clear();
       for (final value in [
+        AppLanguage.arabic,
         AppLanguage.english,
         AppLanguage.japanese,
         AppLanguage.chinese,
       ]) {
+        await tester.ensureVisible(find.byKey(ValueKey('language-${value.name}')));
         await tester.tap(find.byKey(ValueKey('language-${value.name}')));
         await tester.pumpAndSettle();
         final l = lookupAppLocalizations(Locale(value.code!));
         expect(find.text(l.language), findsOneWidget);
         expect(find.byTooltip(l.back), findsOneWidget);
         expect(saved, value.code);
+        expect(Directionality.of(tester.element(find.byType(LanguagePage))), value == AppLanguage.arabic ? TextDirection.rtl : TextDirection.ltr);
         expect(
           tester.state<_SceneState>(find.byType(_Scene, skipOffstage: false)),
           same(scene),
@@ -336,11 +341,15 @@ void main() {
             LanguagePage(languages: languages),
             SettingsPage(session: session, purchases: purchases),
             PictureSettingsPage(session: session),
-            AboutPage(information: information, purchases: purchases),
+            AboutPage(information: information),
             PrivacyPage(information: information),
             PurchasesPage(purchases: purchases),
             AquariumScreen(session: session, scene: const _Scene()),
-            Scaffold(body: FishCollectionSheet(count: 3, purchases: purchases)),
+            Scaffold(body: FishCollectionSheet(residents: const [], purchases: purchases, onRemove: session.removeFish)),
+            Scaffold(body: FishCollectionSheet(
+              residents: List.generate(6, (i) => (id: i+1, species: 'glasscatfish')),
+              purchases: purchases, onRemove: session.removeFish,
+            )),
             Scaffold(body: SceneryCollectionSheet(current: AquariumScenery.garden, purchases: purchases)),
           ]) {
             await tester.pumpWidget(

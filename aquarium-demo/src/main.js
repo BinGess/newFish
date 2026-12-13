@@ -32,6 +32,7 @@ const purchaseHint = '请在 iPhone 或 iPad 的临水观鱼应用内购买，�
 const initialScenery = new URLSearchParams(location.search).get('scenery')
   || globalThis.AQUARIUM_INITIAL_SCENERY;
 let toastTimeout;
+let managing = false, removal = null, saveFailed = false;
 
 function refreshIcons() { createIcons({ icons, attrs: { 'stroke-width': 1.5, 'aria-hidden': 'true' } }); }
 function setIcon(element, name) {
@@ -65,9 +66,11 @@ function setImmersive(active) {
 }
 function countChanged(count) {
   $('fish-count').textContent = count;
-  $('confirm-fish').disabled = count >= 6;
+  $('confirm-fish').disabled = !managing && count >= 6;
+  $('mode-manage').textContent = `缸中鱼儿 · ${count}`;
+  $('feed').disabled = count === 0;
   $('fish-selection-note').textContent = count >= 6 ? '鱼缸已住满 6 尾，仍可浏览鱼种' : `鱼缸已有 ${count} 尾 · 最多住下 6 尾`;
-  $('add-fish').setAttribute('aria-label', '选择鱼儿');
+  if (managing) renderResidents();
 }
 function showError(message) {
   $('loading').hidden = true;
@@ -103,6 +106,62 @@ function chooseFish(preset) {
   for (const option of $('fish-choices').children) option.setAttribute('aria-pressed', String(option.dataset.preset === preset.id));
   aquarium?.prepareFish(preset.id).catch(error => console.error('Fish preparation failed:', error));
 }
+
+function renderResidents() {
+  const list = $('resident-list');
+  list.replaceChildren();
+  for (const { id, species } of aquarium.residents) {
+    const { preset, canvas } = portraits.find(p => p.preset.id === species);
+    const name = `${preset.name} · ${String(id).padStart(2, '0')}`;
+    const row = document.createElement('div');
+    row.className = 'resident-row';
+    const image = document.createElement('canvas');
+    image.width = 120; image.height = 96; image.setAttribute('aria-hidden', 'true');
+    image.getContext('2d').drawImage(canvas, 0, 0, 120, 96);
+    const label = document.createElement('span');
+    label.textContent = name;
+    const button = document.createElement('button');
+    button.textContent = '移出';
+    button.setAttribute('aria-label', `移出 ${name}`);
+    button.onclick = () => {
+      removal = { id, name };
+      $('remove-title').textContent = `移出 ${name}？`;
+      $('remove-dialog').showModal();
+    };
+    row.append(image, label, button);
+    list.append(row);
+  }
+  if (!list.children.length) list.textContent = '缸里还没有鱼。去「添一尾」挑个新住客吧。';
+}
+
+function setFishMode(manage) {
+  managing = manage;
+  $('mode-add').setAttribute('aria-pressed', String(!manage));
+  $('mode-manage').setAttribute('aria-pressed', String(manage));
+  $('fish-dialog-title').textContent = manage ? '缸中鱼儿' : '遇见，下一尾欢喜。';
+  $('catalog-pane').hidden = manage;
+  $('resident-list').hidden = !manage;
+  $('fish-dialog').querySelector('.collection-scroll').scrollTop = 0;
+  if (manage) $('confirm-fish').textContent = '完成';
+  else chooseFish(selectedFish);
+  countChanged(aquarium.fish.length);
+}
+$('mode-add').onclick = () => setFishMode(false);
+$('mode-manage').onclick = () => setFishMode(true);
+$('cancel-remove').onclick = () => $('remove-dialog').close();
+$('remove-dialog').addEventListener('close', () => { removal = null; });
+$('confirm-remove').onclick = () => {
+  if (!removal) return;
+  const { id, name } = removal;
+  $('remove-dialog').close();
+  saveFailed = false;
+  if (aquarium.removeFish(id)) {
+    $('fish-selection-note').textContent = saveFailed
+      ? '本次改动已生效，但未能保存到设备。'
+      : `已移出 ${name} · 缸中还有 ${aquarium.fish.length} 尾`;
+  }
+  $('mode-manage').focus({ preventScroll: true });
+};
 function chooseScenery(scenery) {
   selectedScenery = scenery;
   for (const option of $('scenery-choices').children) option.setAttribute('aria-pressed', String(option.dataset.scenery === scenery.id));
@@ -161,7 +220,11 @@ async function initializeAquarium() {
     renderFishPortraits(portraits);
     aquarium = new Aquarium($('scene'), {
       paused: state.paused,
+      canUseFish: id => access.canUseFish(id),
+      onSaveError: () => { saveFailed = true; },
       onReady: () => {
+        aquarium.syncResidents(id => access.canUseFish(id), true);
+        countChanged(aquarium.fish.length);
         const scenery = SCENERIES.find(s => s.id === initialScenery);
         selectScenery(scenery && access.canUseScenery(scenery.id) ? scenery : SCENERIES[0], false);
         $('loading').classList.add('ready');
@@ -224,10 +287,10 @@ $('add-fish').addEventListener('click', () => {
   if (state.feeding) setFeeding(false);
   $('fish-dialog').showModal();
   aquarium.setActive(false);
-  $('fish-dialog').querySelector('.collection-scroll').scrollTop = 0;
-  chooseFish(selectedFish);
+  setFishMode(aquarium.fish.length >= 6);
 });
 $('confirm-fish').addEventListener('click', async () => {
+  if (managing) { $('fish-dialog').close(); return; }
   const preset = selectedFish;
   if (!access.canUseFish(preset.id)) {
     $('fish-selection-note').textContent = purchaseHint;
@@ -235,9 +298,11 @@ $('confirm-fish').addEventListener('click', async () => {
   }
   $('confirm-fish').disabled = true;
   try {
+    saveFailed = false;
     const added = await aquarium.addFishReady(preset.id);
     $('fish-dialog').close();
-    toast(added ? `一尾${preset.name}，住进了你的小天地` : '六尾鱼儿，已经很热闹了');
+    toast(saveFailed ? '本次改动已生效，但未能保存到设备。' :
+      added ? `一尾${preset.name}，住进了你的小天地` : '鱼儿暂时未能添入');
   } catch (error) {
     console.error(error); toast('鱼儿暂时未能添入，请再试一次');
   } finally { countChanged(aquarium.fish.length); }
@@ -335,11 +400,8 @@ $('easter-egg-switch').addEventListener('click', () => {
   }
   access.replace(easterEgg.enabled ? { fish: PAID_FISH, scenery: PAID_SCENERY } : {});
   if (aquarium) {
-    for (const fish of aquarium.fish.filter(f => !access.canUseFish(f.preset.id))) {
-      aquarium.scene.remove(fish.group);
-      fish.dispose();
-    }
-    aquarium.fish = aquarium.fish.filter(f => access.canUseFish(f.preset.id));
+    aquarium.syncResidents(id => access.canUseFish(id), true);
+    if (!aquarium.fish.length && state.feeding) setFeeding(false);
     if (!access.canUseScenery(aquarium.environment.scenery)) {
       aquarium.setScenery('garden');
       tank.dataset.scenery = 'garden';

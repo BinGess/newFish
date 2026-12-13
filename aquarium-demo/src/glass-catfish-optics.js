@@ -84,23 +84,33 @@ export function glassFinMaterial(uniforms, kind, side) {
   material.onBeforeCompile = shader => {
     shader.uniforms.uGlassFinPhoto = { value: finTissue };
     Object.assign(shader.uniforms, { uFinPhase: uniforms.finPhase, uFinFlow: uniforms.finFlow,
-      uPectoral: uniforms.pectoral, uActivity: uniforms.activity });
+      uPectoral: uniforms.pectoral, uActivity: uniforms.activity,
+      uPhase: uniforms.phase, uStroke: uniforms.stroke, uTurnBend: uniforms.turnBend, uSpread: uniforms.spread });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `
       #include <common>
-      uniform float uFinPhase,uFinFlow,uPectoral,uActivity;
+      uniform float uFinPhase,uFinFlow,uPectoral,uActivity,uPhase,uStroke,uTurnBend,uSpread;
       varying vec2 vGlassFinUv;
       varying vec3 vGlassFinPosition;
     `).replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vGlassFinUv=uv; vGlassFinPosition=position;
-      float flex=uv.x*uv.x;
+      float flex=pow(uv.x,1.65);
       ${barbel ? `
-        transformed.z+=sin(uFinPhase*.65-uv.x*2.8+${side.toFixed(1)})*flex*.022;
-        transformed.y+=sin(uFinPhase*.45-uv.x*3.2)*flex*.010;
+        float turn=clamp(uTurnBend/.72,-1.,1.);
+        transformed.z+=sin(uFinPhase*.85-uv.x*3.1+${side.toFixed(1)})*flex*.042*(.45+uFinFlow);
+        transformed.z-=turn*flex*.11;
+        transformed.y+=sin(uFinPhase*.55-uv.x*3.4)*flex*.018-flex*uFinFlow*.025;
       ` : paired ? `
-        transformed.z+=${side.toFixed(1)}*sin(uPectoral-uv.x*2.)*flex*.032*uActivity;
+        float inside=clamp(uTurnBend/.68,-1.,1.)*${side.toFixed(1)};
+        float paddle=uPectoral+${(side*.8).toFixed(1)}-uv.x*1.9-uv.y*.68;
+        transformed.z+=${side.toFixed(1)}*flex*(sin(paddle)*.085*uActivity*(1.-inside*.26)
+          +clamp(uSpread-1.,0.,1.5)*.048+max(0.,inside)*.052);
+        transformed.y+=sin(paddle-.4)*flex*.024*uActivity;
       ` : `
-        transformed.z+=sin(uFinPhase-uv.y*5.-uv.x*2.4)*flex*.014*(.3+uFinFlow);
+        float turn=clamp(uTurnBend/.72,-1.,1.);
+        transformed.z+=sin(uPhase-4.35-uv.y*${kind === 'anal' ? '8.5' : '3.2'}-uv.x*2.4)*flex*.030*(.22+uStroke);
+        transformed.z+=sin(uFinPhase-uv.y*5.6-uv.x*2.6)*flex*.024*(.32+uFinFlow);
+        transformed.z-=turn*flex*.058;
       `}
     `);
     if (!barbel) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `

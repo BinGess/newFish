@@ -43,7 +43,6 @@ class _AquariumScreenState extends State<AquariumScreen>
     purchases = session.purchases ?? PurchaseController();
     session.purchases = purchases;
     purchases.addListener(_purchasesChanged);
-    unawaited(purchases.easterEgg.load());
     unawaited(purchases.refresh());
     WidgetsBinding.instance.addObserver(this);
     session.addListener(_noticeChanged);
@@ -204,7 +203,7 @@ class _AquariumScreenState extends State<AquariumScreen>
               Positioned.fill(
                 child: SafeArea(
                   child: Align(
-                    alignment: Alignment.topRight,
+                    alignment: AlignmentDirectional.topEnd,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: _RoundButton(
@@ -309,10 +308,10 @@ class _AquariumScreenState extends State<AquariumScreen>
               label: session.feeding ? context.strings.feeding : context.strings.feed,
               icon: Icons.grain_outlined,
               selected: session.feeding,
-              onPressed: session.ready ? () => unawaited(session.setFeeding(!session.feeding)) : null,
+              onPressed: session.ready && session.count > 0 ? () => unawaited(session.setFeeding(!session.feeding)) : null,
             ),
             _DockAction(
-              label: context.strings.addFish,
+              label: context.strings.fishManager,
               icon: Icons.set_meal_outlined,
               onPressed: session.ready ? _showFish : null,
             ),
@@ -535,7 +534,7 @@ class _AquariumScreenState extends State<AquariumScreen>
                     : context.strings.feed,
                 icon: Icons.grain_outlined,
                 selected: session.feeding,
-                onPressed: session.ready
+                onPressed: session.ready && session.count > 0
                     ? () => unawaited(session.setFeeding(!session.feeding))
                     : null,
               ),
@@ -543,7 +542,7 @@ class _AquariumScreenState extends State<AquariumScreen>
             const _DockDivider(),
             Expanded(
               child: _DockAction(
-                label: context.strings.addFish,
+                label: context.strings.fishManager,
                 icon: Icons.set_meal_outlined,
                 onPressed: session.ready ? _showFish : null,
               ),
@@ -630,10 +629,14 @@ class _AquariumScreenState extends State<AquariumScreen>
         useSafeArea: true,
         isScrollControlled: true,
         constraints: _collectionConstraints,
-        builder: (_) => FishCollectionSheet(
-          count: session.count,
-          purchases: purchases,
-          onSelected: (id) => unawaited(session.prepareFish(id)),
+        builder: (_) => AnimatedBuilder(
+          animation: session,
+          builder: (_, _) => FishCollectionSheet(
+            residents: session.residents,
+            onRemove: session.removeFish,
+            purchases: purchases,
+            onSelected: (id) => unawaited(session.prepareFish(id)),
+          ),
         ),
       );
       if (id != null) await session.addFish(id);

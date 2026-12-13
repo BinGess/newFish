@@ -33,26 +33,41 @@ export function parallelRoutePenalty(motion, destination, neighbours) {
 
 export function chooseOpenWater(motion, limits, neighbours, spawning = false) {
   const peers = neighbours.map(motionOf).filter(other => other !== motion);
+  const narrow = spawning ? 0 : clamp((2.4 - limits.x) / 1.35, 0, 1);
   const radius = clamp(limits.x * 2 / Math.max(2, peers.length + 1), 1.3, 4);
-  const reach = Math.max(.25, limits.x - .55);
+  const reach = Math.max(.25, limits.x - (.55 - .30 * narrow));
+  const zMargin = .45 - .13 * narrow;
   let best, bestScore = -Infinity;
   // Stratified samples cover the entire tank, including the new space exposed
-  // by rotation / split view. Random offsets avoid visible rows or fixed slots.
+  // by rotation / split view. In narrow portrait tanks, also stratify front-to-back
+  // depth and 3D clearance so fish layer calmly across 3D pockets instead of bunching.
   for (let column = 0; column < 11; column++) for (let row = 0; row < 3; row++) {
+    const xRand = motion.random(), yRand = motion.random(), zRand = motion.random();
+    const zFrac = narrow > 0
+      ? (((column + row * 3) % 4 + .15 + zRand * .70) / 4) * narrow + zRand * (1 - narrow)
+      : zRand;
     const p = {
-      x: ((column + .25 + motion.random() * .5) / 11 * 2 - 1) * reach,
-      y: limits.bottom + .32 + (row + .25 + motion.random() * .5) / 3 * Math.max(.1, limits.top - limits.bottom - .64),
-      z: limits.back + .45 + motion.random() * Math.max(.1, limits.front - limits.back - .9),
+      x: ((column + .25 + xRand * .5) / 11 * 2 - 1) * reach,
+      y: limits.bottom + .32 + (row + .25 + yRand * .5) / 3 * Math.max(.1, limits.top - limits.bottom - .64),
+      z: limits.back + zMargin + zFrac * Math.max(.1, limits.front - limits.back - zMargin * 2),
     };
     let occupancy = 0;
     for (const other of peers) {
       const d = visualDistance(p, other.position);
       occupancy += Math.exp(-((d / radius) ** 2)) * 1.4;
+      if (narrow > 0) {
+        const d3 = Math.hypot(p.x - other.position.x, (p.y - other.position.y) * 1.25, (p.z - other.position.z) * 1.05);
+        occupancy += narrow * Math.exp(-((d3 / 1.45) ** 2)) * 2.1;
+      }
       // Reserve intentions too: two fish should not independently select the
       // same empty patch. Feeding has priority and makes no roaming reservation.
       if (!spawning && other.cruiseGoal && !other.dinner) {
         const goalDistance = visualDistance(p, other.cruiseGoal);
         occupancy += Math.exp(-((goalDistance / radius) ** 2));
+        if (narrow > 0) {
+          const g3 = Math.hypot(p.x - other.cruiseGoal.x, (p.y - other.cruiseGoal.y) * 1.25, (p.z - other.cruiseGoal.z) * 1.05);
+          occupancy += narrow * Math.exp(-((g3 / 1.35) ** 2)) * 1.4;
+        }
       }
     }
     const travel = visualDistance(p, motion.position);

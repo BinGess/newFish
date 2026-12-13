@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Goldfish, FISH_PRESETS, allocateFishId } from './fish.js';
 import { FishRig } from './fish-rig.js';
+import { tailCollisionProfile } from './tail-collision.js';
 import { SwimMotion } from './swim-motion.js';
 import { swimSpecies } from './swim-species.js';
 import { noiseGLSL } from './graphics.js';
@@ -167,20 +168,26 @@ function finMaterial(preset, uniforms, kind, side = 1) {
     `).replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vMembraneUv=uv; vMembranePosition=position;
-      float flex=pow(uv.x,1.6);
+      float flex=pow(uv.x,1.55);
       ${filament ? `
-        transformed.z+=sin(uFinPhase-uv.x*3.2+${(side * .55).toFixed(2)})*uv.x*uv.x*.085*(.4+uFinFlow);
-        transformed.x+=sin(uFinPhase*.73-uv.x*2.4+${(side * .3).toFixed(2)})*uv.x*uv.x*.030;
+        float turn=clamp(uTurnBend/.72,-1.,1.);
+        transformed.z+=sin(uFinPhase-uv.x*3.4+${(side * .55).toFixed(2)})*uv.x*uv.x*.105*(.42+uFinFlow);
+        transformed.z-=turn*uv.x*uv.x*.18;
+        transformed.x+=sin(uFinPhase*.73-uv.x*2.4+${(side * .3).toFixed(2)})*uv.x*uv.x*.032
+          -uv.x*uv.x*(.045+.11*uFinFlow);
       ` : paired ? `
-        float inside=clamp(uTurnBend/.45,-1.,1.)*${side.toFixed(1)};
-        float paddle=uPectoral+${(side * .65).toFixed(2)}-uv.x*1.7;
-        transformed.z+=${side.toFixed(1)}*flex*(sin(paddle)*.075*uPectoralActivity*(1.-inside*.18)
-          +.038*(uSpread-1.)-inside*.020);
-        transformed.y+=sin(paddle-.4)*flex*.022*uPectoralActivity;
+        float inside=clamp(uTurnBend/.68,-1.,1.)*${side.toFixed(1)};
+        float paddle=uPectoral+${(side * .95).toFixed(2)}-uv.x*1.85-uv.y*.75;
+        transformed.z+=${side.toFixed(1)}*flex*(sin(paddle)*.135*uPectoralActivity*(1.-inside*.30)
+          +.054*clamp(uSpread-1.,0.,1.6)+max(0.,inside)*.065-inside*.020);
+        transformed.x-=flex*clamp(uSpread-1.,0.,1.6)*.030;
+        transformed.y+=sin(paddle-.45)*flex*.040*uPectoralActivity;
       ` : `
-        transformed.z+=sin(uPhase-uWaveLength-uv.x*2.-uv.y*.8)*flex*.024*(.15+uStroke);
-        transformed.z+=sin(uFinPhase-uv.x*2.6+uv.y*.9)*flex*${angel ? '.045' : '.012'}*(.3+uFinFlow);
-        transformed.x-=flex*${angel ? '.025' : '.008'}*uFinFlow;
+        float turn=clamp(uTurnBend/.75,-1.,1.);
+        transformed.z+=sin(uPhase-uWaveLength-uv.x*2.3-uv.y*1.1)*flex*.042*(.18+uStroke);
+        transformed.z+=sin(uFinPhase-uv.x*2.8+uv.y*1.3)*flex*${angel ? '.068' : '.024'}*(.32+uFinFlow);
+        transformed.z-=turn*flex*${angel ? '.095' : '.048'};
+        transformed.x-=flex*${angel ? '.032' : '.012'}*uFinFlow;
       `}
     `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
@@ -253,6 +260,8 @@ export class SpeciesFish {
       if (kind === 'pelvic' && ['angelfish', 'discus'].includes(preset.id)) continue;
       for (const side of (kind === 'pectoral' || kind === 'pelvic' ? [-1, 1] : [1])) {
         const geometry = speciesFin(preset.id, kind, side);
+        if (kind === 'tail') this.motion.tailCollision = tailCollisionProfile([geometry],
+          preset.id === 'angelfish' ? .11 : .06);
         const fin = this.rig.skin(geometry, finMaterial(preset, this.uniforms, kind, side),
           i => geometry.attributes.finAnchor.getX(i));
         fin.name = kind;
@@ -341,7 +350,7 @@ export class SpeciesFish {
     this.uniforms.activity.value = pose.pectoralActivity;
     this.uniforms.finPhase.value = pose.finPhase; this.uniforms.finFlow.value = pose.finFlow;
     this.uniforms.turnBend.value = pose.turnBend;
-    this.rig.update(pose.phase, pose.stroke, pose.turnBend, null, pose.poseAngles);
+    this.rig.update(pose.phase, pose.stroke, pose.turnBend, null, pose.poseAngles, pose.pitchBend);
     this.mouth.scale.y = .85 + .12 * pose.breath + pose.bite*.55;
   }
   dispose() {

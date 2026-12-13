@@ -1,0 +1,45 @@
+{
+  "临水观鱼-鱼体与避让优化-离线体验.html": {
+    "bytes": 21120507,
+    "sha256": "bc37510248afee7af492b7c10cdd79b1ad9a5a7dd2a6da35d9515881482e8e4e"
+  },
+  "临水观鱼-鱼体与避让优化说明.md": {
+    "bytes": 3817,
+    "sha256": "e7ab942a593a6dca22c5158c4b9c84a2e07948e40b15e04af2756179a0807f1f"
+  },
+  "临水观鱼-鱼体与避让优化-源码.zip": {
+    "bytes": 68841547,
+    "sha256": "585215528bed257b44f7358495f8c4fcc7ce2418e770f53737d844c5743f916b"
+  },
+  "临水观鱼-鱼体与避让优化-iOS模拟器.zip": {
+    "bytes": 51726295,
+    "sha256": "a50f75736323c15cce2278a2b3a9e5ddeb9186daf55cd054f84b4128b003092b"
+  },
+  "临水观鱼-鱼体与避让优化-ipad-夜景.png": {
+    "bytes": 8358321,
+    "sha256": "93b34991a36fbfda35cdfe69bc2c2c810989b3283ae254733dba75a1ed2007b8"
+  },
+  "临水观鱼-鱼体与避让优化-iphone-夜景.png": {
+    "bytes": 5071434,
+    "sha256": "a9abfe52874fb0e5d9fca5b9cd2946c420ecdef11f91f802889456ab3c96f5dd"
+  },
+  "临水观鱼-鱼体与避让优化-ipad-日景.png": {
+    "bytes": 9181258,
+    "sha256": "76d58cd40e58efccacd845fa7b345e7b0f725aed9cc12d2f70137a28c42a6905"
+  },
+  "临水观鱼-鱼体与避让优化-iphone-日景.png": {
+    "bytes": 5477927,
+    "sha256": "e4fcf30b577144f51c8a9a66321f9fb0daeac18c6854ef964ea59507119f5f34"
+  },
+  "verification": {
+    "webTests": 108,
+    "flutterTests": 26,
+    "nativeDevices": [
+      "iPhone 17 Pro Max",
+      "iPad Pro 13-inch"
+    ],
+    "nativeTailSamplesPerDevice": 114,
+    "offlineExternalRequests": 0,
+    "nativeRendererAndThumbnailsMatch": true
+  }
+}

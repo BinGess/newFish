@@ -52,19 +52,22 @@ export const tailGLSL = `
     vec3 p=tailRestPosition(coord);
     float phase=uSwimTime-uWaveLength;
     float flexible=r*r;
-    // The shared spine bends the fin along its full length. Only small membrane
-    // ripples run here, with zero displacement and slope at the attachment.
-    float opening=.86+.12*uStroke+clamp(uFinSpread-1.,0.,1.6)*.10;
-    opening+=sin(phase-r*1.4+uSide*.30)*.035*uStroke;
+    float tipFlex=flexible*(.55+.45*r);
+    // The shared spine bends the fin along its full length. Soft 3D silk billows,
+    // diagonal ray phase ripples and turn cross-flow trail run here, pinned at r=0.
+    float opening=.84+.16*uStroke+clamp(uFinSpread-1.,0.,1.6)*.14;
+    opening+=sin(phase-r*1.8+uSide*.34)*.058*uStroke;
     float dz=p.z-uSide*.022;
     dz*=opening;
-    dz+=sin(phase-r*2.2+q*1.4)*.009*uStroke*flexible*(q*2.-1.);
-    dz+=uTailFlowing*sin(uFinPhase-r*2.4+q*5.+uSide*.6)
-      *(.010+.024*uFinFlow)*flexible;
-    dz+=sin(uFinPhase-r*2.8+q*2.+uSide*.35)*.008*uFinFlow*flexible;
+    dz+=sin(phase-r*2.6+q*2.1)*.018*uStroke*tipFlex*(q*2.-1.);
+    dz+=uTailFlowing*sin(uFinPhase-r*2.7+q*5.4+uSide*.65)
+      *(.018+.038*uFinFlow)*tipFlex;
+    dz+=sin(uFinPhase-r*3.0+q*2.3+uSide*.35)*.014*uFinFlow*tipFlex;
+    dz-=uTurnBend*(.052+.044*uTailFlowing)*tipFlex;
     p.z=uSide*.022+dz;
-    p.y+=sin(phase-r*1.6+uSide*.22)*.008*uStroke*flexible;
-    p.y-=(1.-uStroke)*.018*flexible;
+    p.y+=sin(phase-r*1.9+q*1.5+uSide*.24)*.015*uStroke*tipFlex;
+    p.y+=sin(uFinPhase*.85-r*2.2+q*3.1)*(.006+.010*uTailFlowing)*uFinFlow*tipFlex;
+    p.y-=(1.-min(1.,uStroke))*(.020+.010*uTailFlowing)*flexible;
     return p;
   }
   vec3 tailNormal(vec2 coord) {

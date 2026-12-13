@@ -42,7 +42,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get languageFallback =>
-      '中文・English・日本語に対応しています。その他のシステム言語では English を使用します。';
+      '中文、English、日本語、العربية に対応しています。その他の言語では英語を使用します。';
 
   @override
   String get languageSaveFailed => '言語設定を保存できませんでした。もう一度お試しください。';
@@ -104,11 +104,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get purchasesDescription =>
-      '水草の庭と琉金・朱砂・墨金は無料です。その他の魚や風景は個別に購入すると、永久に利用できます。';
+      '無料の魚と風景をご用意しています。その他のコンテンツは個別に購入して永久に利用できます。';
 
   @override
   String get purchaseInstructions =>
-      '「魚を追加」や「風景」で内容と現在の価格を確認できます。購入は App Store で確定され、サブスクリプションや自動更新はありません。端末の変更や再インストール後は、同じ Apple Account で購入を復元してください。';
+      '「魚の管理」や「風景」で内容と現在の価格を確認できます。購入は App Store で確定され、サブスクリプションや自動更新はありません。端末の変更や再インストール後は、同じ Apple Account で購入を復元してください。';
 
   @override
   String get fishSpecies => '魚の種類';
@@ -163,25 +163,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get closeSelection => '選択を閉じる';
 
   @override
-  String get easterEgg => '隠し機能 · すべて利用';
-
-  @override
-  String get easterEggDescription =>
-      'オンにすると、購入せずにすべての魚と風景を利用できます。オフにすると、購入済みの内容のみ利用できます。';
-
-  @override
-  String get easterEggSaveFailed => '隠し機能の設定を保存できませんでした。もう一度お試しください。';
-
-  @override
-  String get easterEggFound => '隠し機能を発見！設定で「すべて利用」をオンにできます。';
-
-  @override
-  String get easterEggRevealFailed => '隠し機能を保存できませんでした。もう一度お試しください。';
-
-  @override
-  String get easterEggHelp => '隠し機能がオンです。購入せずにすべての魚と風景を利用できます。';
-
-  @override
   String get purchaseHelp => '一度の購入で永久に利用できます。購入済みの魚は、追加するたびに料金がかかることはありません。';
 
   @override
@@ -189,9 +170,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unlocked => '解放済み';
-
-  @override
-  String get easterEggAccess => '隠し機能';
 
   @override
   String get pendingApproval => '承認待ち';
@@ -385,6 +363,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addFish => '魚を追加';
 
   @override
+  String get fishManager => '魚の管理';
+
+  @override
+  String get myTank => '水槽の魚';
+
+  @override
+  String get emptyTank => '水槽は空です。「魚を追加」から新しい仲間を迎えましょう。';
+
+  @override
+  String removeNamed(String name) {
+    return '$nameを水槽から出す';
+  }
+
+  @override
+  String get removeHint => 'この一匹だけを水槽から出します。同じ種類の魚はまた追加できます。';
+
+  @override
+  String get removeAction => '水槽から出す';
+
+  @override
+  String get rosterSaveFailed => '変更は反映されましたが、端末に保存できませんでした。';
+
+  @override
   String get changeScenery => '風景';
 
   @override
@@ -484,4 +485,28 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get restoreFailed =>
       '復元を完了できませんでした。ネットワークと Apple Account を確認してお試しください。';
+
+  @override
+  String get redSea => '紅海のサンゴ';
+
+  @override
+  String get redSeaDescription => '淡い砂とターコイズの水に映えるサンゴ';
+
+  @override
+  String get oasis => '砂漠のオアシス';
+
+  @override
+  String get oasisDescription => '温かな砂岩と静かなエメラルド色の水';
+
+  @override
+  String get butterfly => '紅海のチョウチョウウオ';
+
+  @override
+  String get butterflyDescription => '黄金色と暗い斜め模様を表現した観賞魚';
+
+  @override
+  String get anthias => 'キンギョハナダイ';
+
+  @override
+  String get anthiasDescription => 'オレンジ色に紫の輝きを添えた観賞魚';
 }

@@ -10,13 +10,25 @@
   "languageDescription": "选择后立即生效，语言偏好会保存在这台设备上。",
   "followSystem": "跟随系统",
   "systemLanguage": "当前系统语言 · {language}",
-  "@systemLanguage": {"placeholders": {"language": {"type": "String"}}},
-  "languageFallback": "支持中文、English 和日本語。其他系统语言默认使用 English。",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageFallback": "支持中文、English、日本語和 العربية，其他系统语言使用英语。",
   "languageSaveFailed": "语言设置未能保存，请再试一次",
   "saving": "正在保存…",
   "pictureSettings": "画面调节",
   "pictureSummary": "画面细节 · {quality}",
-  "@pictureSummary": {"placeholders": {"quality": {"type": "String"}}},
+  "@pictureSummary": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
   "pictureTitle": "看见，水中的细节。",
   "pictureDescription": "找到清晰度与流畅度之间，舒服的平衡。",
   "pictureDetail": "画面细节",
@@ -30,10 +42,16 @@
   "pictureApplied": "选择后立即生效，返回鱼缸即可查看效果。",
   "purchases": "购买与恢复",
   "ownedItems": "已解锁 {count} 项 · 永久使用",
-  "@ownedItems": {"placeholders": {"count": {"type": "int"}}},
+  "@ownedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "purchasesTitle": "把喜欢，留在水境。",
-  "purchasesDescription": "水草庭院与琉金、朱砂、墨金免费。其他鱼种与场景可分别购买，永久解锁。",
-  "purchaseInstructions": "在「添一尾」或「换场景」中查看喜欢的内容和当前价格。购买由 App Store 确认，无订阅、无自动续费。更换设备或重新安装后，使用相同 Apple 账户恢复购买。",
+  "purchasesDescription": "部分鱼类和场景免费开放，其余内容可单独购买并永久解锁。",
+  "purchaseInstructions": "在「管鱼儿」或「换场景」中查看喜欢的内容和当前价格。购买由 App Store 确认，无订阅、无自动续费。更换设备或重新安装后，使用相同 Apple 账户恢复购买。",
   "fishSpecies": "鱼种",
   "sceneries": "场景",
   "about": "关于",
@@ -42,26 +60,31 @@
   "privacy": "隐私协议",
   "privacySummary": "了解信息的使用与保护",
   "privacyUpdated": "更新日期：{date}",
-  "@privacyUpdated": {"placeholders": {"date": {"type": "String"}}},
+  "@privacyUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "feedbackEmail": "反馈邮箱",
   "copyEmail": "复制邮箱",
   "emailNotSet": "反馈邮箱待设置",
   "emailCopied": "反馈邮箱已复制，可粘贴到邮件应用",
   "emailCopyFailed": "复制未完成，请长按邮箱手动复制",
   "appLogo": "{name}应用 Logo",
-  "@appLogo": {"placeholders": {"name": {"type": "String"}}},
+  "@appLogo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "back": "返回",
   "closeSelection": "关闭选择",
-  "easterEgg": "彩蛋 · 全部可用",
-  "easterEggDescription": "开启后，无需购买即可使用所有鱼种和场景。关闭后恢复购买状态。",
-  "easterEggSaveFailed": "彩蛋设置未能保存，请再试一次",
-  "easterEggFound": "彩蛋已发现，返回设置可开启「全部可用」",
-  "easterEggRevealFailed": "彩蛋未能保存，请再试一次",
-  "easterEggHelp": "彩蛋已开启，全部鱼种与场景可直接使用，无需购买。",
   "purchaseHelp": "单项购买，永久解锁。已购鱼种可重复添入，不按尾数收费。",
   "free": "免费",
   "unlocked": "已解锁",
-  "easterEggAccess": "彩蛋可用",
   "pendingApproval": "待批准",
   "purchaseRequired": "需购买",
   "confirmingPurchase": "正在确认购买…",
@@ -70,7 +93,13 @@
   "loadingPrices": "正在获取价格…",
   "refreshPurchases": "刷新购买信息",
   "unlockPrice": "{price} · 永久解锁",
-  "@unlockPrice": {"placeholders": {"price": {"type": "String"}}},
+  "@unlockPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "restorePurchases": "恢复购买",
   "refreshing": "正在刷新…",
   "refreshPrices": "刷新价格",
@@ -78,9 +107,21 @@
   "fishCollectionDescription": "选择喜欢的鱼儿，确认后添入鱼缸。",
   "tankFull": "鱼缸已住满 6 尾，仍可浏览鱼种",
   "tankCount": "鱼缸已有 {count} 尾 · 最多住下 6 尾",
-  "@tankCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tankCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "addSpecies": "添入{name}",
-  "@addSpecies": {"placeholders": {"name": {"type": "String"}}},
+  "@addSpecies": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sceneryCollectionTitle": "换一方风景。",
   "sceneryCollectionDescription": "选择喜欢的风景，确认后更换。",
   "currentScenery": "这就是你当前的风景",
@@ -118,7 +159,16 @@
   "feedCenter": "直接投喂",
   "cancelFeeding": "取消投喂",
   "aquariumCaption": "{count} 尾鱼 · {light}",
-  "@aquariumCaption": {"placeholders": {"count": {"type": "int"}, "light": {"type": "String"}}},
+  "@aquariumCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "light": {
+        "type": "String"
+      }
+    }
+  },
   "moonlight": "月色轻柔",
   "daylight": "日光轻落",
   "frontView": "正面",
@@ -127,6 +177,14 @@
   "feeding": "投喂中",
   "feed": "投喂",
   "addFish": "添一尾",
+  "fishManager": "管鱼儿",
+  "myTank": "缸中鱼儿",
+  "emptyTank": "缸里还没有鱼。去「添一尾」挑个新住客吧。",
+  "removeNamed": "移出 {name}",
+  "@removeNamed": {"placeholders": {"name": {"type": "String"}}},
+  "removeHint": "只移出这一尾。以后还可以把这个鱼种重新添入鱼缸。",
+  "removeAction": "移出鱼缸",
+  "rosterSaveFailed": "本次改动已生效，但未能保存到设备。",
   "changeScenery": "换场景",
   "immersive": "沉浸",
   "waking": "临水观鱼，正在苏醒",
@@ -158,6 +216,20 @@
   "restoreOnDevice": "请在 iPhone 或 iPad 的临水观鱼应用内恢复购买",
   "nothingToRestore": "此 Apple 账户暂无可恢复的购买",
   "restoredItems": "已恢复 {count} 项永久解锁内容",
-  "@restoredItems": {"placeholders": {"count": {"type": "int"}}},
-  "restoreFailed": "恢复未完成，请确认网络和 Apple 账户后重试"
+  "@restoredItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "恢复未完成，请确认网络和 Apple 账户后重试",
+  "redSea": "红海珊瑚",
+  "redSeaDescription": "玫瑰珊瑚与碧蓝海水，白砂留出宽阔泳道",
+  "oasis": "沙漠绿洲",
+  "oasisDescription": "暖色砂岩层叠，翡翠水色与静谧砂地",
+  "butterfly": "红海蝶鱼",
+  "butterflyDescription": "金黄体色与深色斜纹，红海蝶鱼的艺术化演绎",
+  "anthias": "琴尾花鲈",
+  "anthiasDescription": "橙金体色泛出紫色微光，珊瑚礁鱼的艺术化演绎"
 }

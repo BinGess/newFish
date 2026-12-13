@@ -64,7 +64,7 @@ void main() {
   }
 
   test('Free identities are stable; unknown ids never grant access', () {
-    expect(PurchaseCatalog.freeFish, {'ryukin', 'vermilion', 'ink'});
+    expect(PurchaseCatalog.freeFish, {'ryukin', 'vermilion', 'ink', 'butterfly', 'anthias'});
     expect(purchases.canUseScenery('garden'), true);
     for (final id in PurchaseCatalog.freeFish) {
       expect(purchases.canUseFish(id), true);
@@ -283,12 +283,13 @@ void main() {
   ) async {
     await purchases.refresh();
     await tester.pumpWidget(
-      host(FishCollectionSheet(count: 3, purchases: purchases)),
+      host(FishCollectionSheet(residents: const [], purchases: purchases, onRemove: (_) async {})),
     );
+    await tester.ensureVisible(find.text('蓝纹七彩'));
     await tester.tap(find.text('蓝纹七彩'));
     await tester.pump();
     expect(find.text('¥6.00 · 永久解锁'), findsOneWidget);
-    expect(find.text('免费'), findsNWidgets(3));
+    expect(find.text('免费'), findsNWidgets(5));
     expect(find.text('需购买'), findsNWidgets(5));
     snapshot = state(owned: [product], status: 'purchased');
     await tester.tap(find.text('¥6.00 · 永久解锁'));
@@ -303,8 +304,11 @@ void main() {
   ) async {
     await purchases.refresh();
     await tester.pumpWidget(
-      host(FishCollectionSheet(count: 6, purchases: purchases)),
+      host(FishCollectionSheet(residents: List.generate(6, (i) => (id: i+1, species: 'ink')), purchases: purchases, onRemove: (_) async {})),
     );
+    await tester.tap(find.text('添一尾'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('蓝纹七彩'));
     await tester.tap(find.text('蓝纹七彩'));
     await tester.pump();
     final button = tester.widget<FilledButton>(

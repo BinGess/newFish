@@ -138,10 +138,18 @@ class _FishPreviewState extends State<FishPreview> with WidgetsBindingObserver {
         Positioned.fill(child: WebViewWidget(controller: controller!)),
       if (!ready || failed)
         Positioned.fill(
-          child: Image.asset(
-            'assets/fish/${widget.id}.webp',
-            fit: BoxFit.contain,
-          ),
+          child: const {'butterfly', 'anthias'}.contains(widget.id)
+              ? Icon(
+                  Icons.set_meal,
+                  size: 48,
+                  color: widget.id == 'butterfly'
+                      ? const Color(0xffe9bd36)
+                      : const Color(0xffe88747),
+                )
+              : Image.asset(
+                  'assets/fish/${widget.id}.webp',
+                  fit: BoxFit.contain,
+                ),
         ),
       if (failed)
         Positioned(

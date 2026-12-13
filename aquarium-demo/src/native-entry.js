@@ -18,6 +18,7 @@ let ready = false, view = 'front', quality = 'balanced', active = true;
 const sound = new WaterSound();
 const post = (type, data = {}) => window.AquariumBridge?.postMessage(JSON.stringify({ type, ...data }));
 const state = () => ({
+  residents: aquarium?.residents ?? [],
   ready, count: aquarium?.fish.length || 0, paused: aquarium?.paused ?? true,
   night: aquarium?.night ?? false, feeding: aquarium?.feeding ?? false,
   sound: sound.active, view, quality, scenery: aquarium?.environment.scenery || 'garden',
@@ -31,12 +32,7 @@ window.aquariumApp = {
     switch (message.action) {
       case 'access': {
         access.replace(message.value);
-        const removed = aquarium.fish.filter(f => !access.canUseFish(f.preset.id));
-        for (const fish of removed) {
-          aquarium.scene.remove(fish.group);
-          fish.dispose();
-        }
-        aquarium.fish = aquarium.fish.filter(f => access.canUseFish(f.preset.id));
+        aquarium.syncResidents(id => access.canUseFish(id), message.value?.verified === true);
         if (!access.canUseScenery(aquarium.environment.scenery)) aquarium.setScenery('garden');
         break;
       }
@@ -61,6 +57,9 @@ window.aquariumApp = {
         break;
       case 'prepareFish':
         await aquarium.prepareFish(message.value);
+        break;
+      case 'removeFish':
+        if (!aquarium.removeFish(message.value)) fail('actionFailed');
         break;
       case 'sound':
         if (sound.active !== Boolean(message.value)) {
@@ -94,7 +93,11 @@ window.aquariumApp = {
         effectiveThrust: f.effectiveThrust, preparation: f.preparation,
         inertialVelocity: { ...f.inertialVelocity }, velocity: { ...f.velocity },
         waveLength: f.speciesConfig.waveLength,
-        activity: f.activity, socialRole: f.socialIntent?.role || null })) };
+        poseAngles: [...f.poseAngles],
+        activity: f.activity, socialRole: f.socialIntent?.role || null,
+        contactPressure: f.contactPressure, tailContact: f.tailContact,
+        yielding: f.yielding,
+        tailSections: f.tailCollision?.length || 0 })) };
   },
 };
 
@@ -106,6 +109,8 @@ async function initialize() {
     await loadReefArtwork(REEF_ARTWORK);
     aquarium = new Aquarium(document.getElementById('scene'), {
       paused: true,
+      canUseFish: id => access.canUseFish(id),
+      onSaveError() { post('notice', { code: 'rosterSaveFailed' }); },
       onReady() { ready = true; post('ready', state()); },
       onError() { post('error', { code: 'loadFailed' }); },
       onCountChange() { if (ready) publish(); },

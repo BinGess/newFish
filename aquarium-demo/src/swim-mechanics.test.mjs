@@ -68,7 +68,7 @@ test('species have different stroke/coast timing and restrained head recoil', t 
   }
   assert.ok(results[2].transitions > results[0].transitions * 3);
   assert.ok(results[0].head > results[1].head * 3);
-  assert.ok(results.every(f => f.roll < .045 && f.head < .015));
+  assert.ok(results.every(f => f.roll < .11 && f.head < .015));
   assert.ok(results[2].coast > 120 * 5);
   t.diagnostic(JSON.stringify(results));
 });
@@ -102,7 +102,7 @@ test('straight swimming stays upright through tail strokes and feeding; turns ba
       bank = Math.max(bank, Math.abs(fish.roll));
       maxRollStep = Math.max(maxRollStep, Math.abs(fish.roll - before));
     }
-    assert.ok(bank > .002 && bank <= .045, `${species}: turns have a restrained bank`);
+    assert.ok(bank > .012 && bank <= .11, `${species}: turns have a restrained bank`);
     assert.ok(maxRollStep < .001, `${species}: bank settles continuously`);
     results.push({ species, roll, head, tailRange: tailMax - tailMin, bank, maxRollStep });
   }
@@ -135,10 +135,15 @@ test('contact impulses dissipate full vector momentum and wall guard also stops 
   const energy = () => [a, b].reduce((e, f) => e + f.water.effectiveMass
     * (f.velocity.x ** 2 + f.velocity.y ** 2 + f.velocity.z ** 2), 0);
   const before = energy(), physics = new TankPhysics();
+  const n = fishContact(a, b).normal;
+  const tangent = { x: n.z, y: 0, z: -n.x };
+  const tangential = f => f.velocity.x * tangent.x + f.velocity.z * tangent.z;
+  const beforeTangent = tangential(a);
   physics.resolve(bounds, [a, b], true);
   assert.ok(energy() < before);
   assert.ok(fishContact(a, b).gap >= -.0001);
-  assert.ok(Math.abs(a.velocity.x - .2) < 1e-9, 'tangential momentum is preserved');
+  assert.ok(Math.abs(tangential(a) - beforeTangent) < 1e-9,
+    'momentum tangent to the curved contact surface is preserved');
   const fish = openFish();
   fish.position.z = fish.collisionLimits.front - .0001;
   fish.inertialVelocity.z = .6;
@@ -208,5 +213,79 @@ test('actual mouth positions follow every catalog model through recoil, pitch, r
         assert.ok(actual.distanceTo(new THREE.Vector3(expected.x, expected.y, expected.z)) < 1e-6, preset.id);
       }
     } finally { fish.dispose(); }
+  }
+});
+
+test('3D vertical spine curvature arches smoothly during climbs and preserves 3D arc length', () => {
+  const fish = openFish('koi');
+  fish.target = { x: 4, y: 3.2, z: 0 };
+  let maxPitchBend = 0;
+  for (let i = 0; i < 120 * 2; i++) {
+    fish.update(1 / 120, bounds);
+    maxPitchBend = Math.max(maxPitchBend, Math.abs(fish.pitchBend));
+  }
+  assert.ok(maxPitchBend > .03, `climb develops vertical spine arch (${maxPitchBend})`);
+  const points = midline(fish.poseAngles, fish.pitchBend);
+  assert.ok(points.some(p => Math.abs(p.y) > .01), '3D midline curves vertically');
+  for (let i = 1; i < points.length; i++) {
+    const d = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y, points[i].z - points[i - 1].z);
+    assert.ok(Math.abs(d - .14) < 1e-12, '3D spine arc length is preserved');
+  }
+});
+
+test('agile turning initiates active steering flexion and carves turns responsively across species', () => {
+  for (const species of ['ryukin', 'koi', 'neon', 'angelfish', 'discus', 'butterfly', 'anthias']) {
+    const fish = openFish(species);
+    fish.target = { x: -2, y: 1, z: 6 }; // 90-degree turn
+    let quarterTurnTime = Infinity, maxTurnBend = 0;
+    for (let i = 0; i < 120 * 3; i++) {
+      fish.update(1 / 120, bounds);
+      maxTurnBend = Math.max(maxTurnBend, Math.abs(fish.poseAngles[BODY_COUNT - 1]));
+      if (fish.yaw >= .85 && quarterTurnTime === Infinity) quarterTurnTime = (i + 1) / 120;
+    }
+    assert.ok(quarterTurnTime < 1.6, `${species} turns nimbly (${quarterTurnTime}s)`);
+    assert.ok(maxTurnBend > .18, `${species} bends its spine into the turn (${maxTurnBend})`);
+  }
+  assert.ok(swimSpecies('anthias').baseBeat < 12 && swimSpecies('butterfly').pectoralDrive > .5);
+});
+
+test('deep U-turns form a continuous crescent arc, bell-shaped yaw whip, and anchored posterior pivot', () => {
+  for (const species of ['ryukin', 'koi', 'angelfish', 'neon']) {
+    const fish = openFish(species);
+    fish.drive.nextDart = Infinity;
+    fish.position = { x: 0, y: 1, z: 0 };
+    for (let i = 0; i < 60; i++) fish.update(1 / 120, bounds);
+    const zStart = fish.position.z;
+    fish.target = { x: -8, y: 1, z: 1.5 }; // ~169° U-turn toward +z (positive yaw)
+    let peakYawRate = 0, peakBodyBend = 0, peakTailBend = 0, maxTailBend = 0, peakUncoil = 0;
+    let peakPose = null, minPeduncleZ = Infinity;
+    const rates = [];
+    for (let i = 0; i < 120 * 2.5; i++) {
+      fish.update(1 / 120, bounds);
+      rates.push(Math.abs(fish.yawRate));
+      peakYawRate = Math.max(peakYawRate, Math.abs(fish.yawRate));
+      peakUncoil = Math.max(peakUncoil, fish.uncoilBoost);
+      const bodyEnd = Math.abs(fish.poseAngles[BODY_COUNT - 1]);
+      const tailTip = Math.abs(fish.poseAngles.at(-1));
+      maxTailBend = Math.max(maxTailBend, tailTip);
+      if (bodyEnd > peakBodyBend) {
+        peakBodyBend = bodyEnd;
+        peakTailBend = tailTip;
+        peakPose = [...fish.poseAngles];
+      }
+      const line = midline(fish.poseAngles, fish.pitchBend);
+      const ped = line[11];
+      const worldPedZ = fish.position.z + (ped.x * Math.sin(fish.yaw) + ped.z * Math.cos(fish.yaw)) * fish.scale;
+      minPeduncleZ = Math.min(minPeduncleZ, worldPedZ - zStart);
+    }
+    assert.ok(peakBodyBend > .55, `${species}: deep U-turn exceeds old 0.52 rad hinge cap (${peakBodyBend})`);
+    assert.ok(peakTailBend > peakBodyBend + .02 && maxTailBend > peakBodyBend + .04,
+      `${species}: crescent arc continues smoothly into tail (${peakBodyBend} -> ${peakTailBend}, peak ${maxTailBend})`);
+    assert.ok(Math.abs(peakPose[4]) > .12 && Math.abs(peakPose[8]) > Math.abs(peakPose[4]) + .12,
+      `${species}: trunk bends progressively from behind head rather than hinging at belly`);
+    const meanActiveRate = rates.filter(r => r > .25).reduce((a, b) => a + b, 0) / Math.max(1, rates.filter(r => r > .25).length);
+    assert.ok(peakYawRate > meanActiveRate * 1.28, `${species}: bell-shaped yaw whip avoids flat turntable speed (${peakYawRate} vs ${meanActiveRate})`);
+    assert.ok(minPeduncleZ > -.62 * fish.scale, `${species}: posterior pivot prevents outward baseball-bat tail swing (${minPeduncleZ})`);
+    assert.ok(peakUncoil > .03, `${species}: straightening crescent releases uncoil recovery boost (${peakUncoil})`);
   }
 });

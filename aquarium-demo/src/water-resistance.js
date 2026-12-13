@@ -8,11 +8,13 @@ export class WaterResistance {
     this.density = 1000;
     const size = scale / .82;
     this.mass = .10 * size ** 3 * bodyHeight * bodyWidth;
-    this.effectiveMass = this.mass * 1.18;
+    this.effectiveMass = this.mass * 1.16;
     this.frontalArea = Math.PI * (.59 * scale * this.metresPerUnit * bodyHeight)
       * (.35 * scale * this.metresPerUnit * bodyWidth);
-    this.dragCoefficient = .35 + .11 * bodyHeight * bodyWidth;
-    this.linearCoefficient = .011 * size ** 2 * dragMultiplier;
+    // Natural water damping (~1.2–2.0s glide e-folding) so tail beats visibly surge
+    // the body forward and coasting gracefully decelerates instead of sliding on ice.
+    this.dragCoefficient = .54 + .16 * bodyHeight * bodyWidth;
+    this.linearCoefficient = .034 * size ** 2 * dragMultiplier;
     this.quadraticCoefficient = .5 * this.density * this.dragCoefficient * this.frontalArea * dragMultiplier;
   }
 
@@ -33,9 +35,9 @@ export class WaterResistance {
   }
 
   lateralDecay(speed, dt, finSpread = 1, multiplier = 3.5) {
-    // Initial e-folding time ~.12–.32 s across species at modest slip.
+    // Initial e-folding time ~.12–.30 s across species at modest slip.
     // Implicit damping remains dissipative at every fixed step.
-    return 1 / (1 + dt * ((.45 + .45 * finSpread) * multiplier + 4 * Math.abs(speed)));
+    return 1 / (1 + dt * ((.48 + .48 * finSpread) * multiplier + 4.4 * Math.abs(speed)));
   }
 }
 
@@ -49,8 +51,8 @@ export function waterCurrentAt(position, time, limits, strength = 1) {
   const a = clamp(wallDistance / .45, 0, 1);
   const fade = a * a * (3 - 2 * a) * strength;
   return {
-    x: Math.sin(position.z * .55 + time * .11) * .006 * fade,
-    y: Math.sin(position.x * .45 + time * .09) * .0012 * fade,
-    z: -Math.sin(position.x * .38 - time * .08) * .004 * fade,
+    x: Math.sin(position.z * .55 + time * .11) * .0065 * fade,
+    y: Math.sin(position.x * .45 + time * .09) * .0016 * fade,
+    z: -Math.sin(position.x * .38 - time * .08) * .0045 * fade,
   };
 }

@@ -94,7 +94,7 @@ export class FishPreview {
     if (!this.paused && dt) {
       this.time += dt;
       this.fish.motion.update(dt, { x: 6, activity: 1 }, [], []);
-      this.fish.syncAnimation(this.time);
+      this.fish.syncAnimation(this.time, this.fish.motion.stepAccumulator * 120);
     }
     this.fish.group.position.copy(this.center).negate();
     this.fish.group.quaternion.identity();
